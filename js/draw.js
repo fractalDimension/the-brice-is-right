@@ -145,12 +145,11 @@ function tower(x, y, w, h, col, rot = 0, cols = 4, rows = 6, sign) { // base cen
     if (sign) { box(-w / 2 - 10, -h - 30, w + 20, 34, 6, '#ff5a4e', 4); txt(sign, 0, -h - 12, 15, { col: '#fff', max: w + 4 }); }
   });
 }
-// A boxy little wagon-SUV: long glassy cabin, roof rails, dark cladding round the wheels and spoked rims. No badges.
+// A boxy little wagon-SUV: long glassy cabin, dark cladding round the wheels and spoked rims. No badges.
 function carSide(x, y, s, col, t = 0, driver) {
   at(x, y, s, 0, () => {
     const trim = '#4b4460', path = q => { c.beginPath(); q.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath(); }, front = [[1, -73], [16, -73], [35, -46], [1, -46]];
     dot(0, 3, 66, 'rgba(42,26,58,.25)', 0, 7); c.save(); c.translate(0, Math.sin(t * 22) * .8);
-    line([[-44, -86], [14, -86]], 4.5, INK); for (const q of [-38, -14, 10]) line([[q, -86], [q, -79]], 4); // roof rails
     c.beginPath(); c.moveTo(-59, -42); c.lineTo(-53, -73); c.quadraticCurveTo(-51, -80, -43, -80); c.lineTo(13, -80); c.quadraticCurveTo(21, -80, 26, -73); c.lineTo(46, -42); c.closePath(); paint(col, 3.5);
     for (const q of [[[-51, -46], [-46, -73], [-33, -73], [-33, -46]], [[-27, -73], [-5, -73], [-5, -46], [-27, -46]], front]) { path(q); paint('#cdeeff', 2.8); }
     if (driver) { c.save(); path(front); c.clip(); at(14, -54, .4, 0, () => { box(-26, 28, 52, 40, 12, driver.shirt, 3); head(0, 0, driver, 'happy', t); }); c.restore(); path(front); paint(null, 2.8); }

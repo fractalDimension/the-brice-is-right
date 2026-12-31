@@ -118,7 +118,7 @@ function thing(b, t) {
   if (!b.bad) { const y = -40 + Math.sin(t * 5) * 5; burst(0, y, 38, '#fff6b0', 9, t); if (b.kind === 'note') txt('♪', 0, y, 46, { col: '#b567c9', edge: INK, edgeW: 6 }); if (b.kind === 'snack') { box(-15, y - 20, 30, 40, 4, '#ff5a4e', 3); txt('CHIPS', 0, y, 11, { col: '#fff' }); } if (b.kind === 'taco') at(0, y + 2, 1.12, -.1, taco); }
 }
 function towTruck(t, go) {
-  at(-134, -14, .95, -.2, () => carSide(0, 0, 1, '#ff5a4e', go ? t : 0)); // his car, empty, on the hook
+  at(-134, -14, .95, -.2, () => carSide(0, 0, 1, CAR, go ? t : 0)); // his car, empty, on the hook
   for (let i = 0; i < 3; i++) dot(-104 - i * 9 - (go ? t * 20 % 12 : 0), -62 - i * 15 - (t * 14 % 12), 7 + i * 3, 'rgba(255,255,255,.75)', 0);
   limb(-40, -34, -84, -78, 9, '#ff9d1e'); line([[-84, -78], [-84, -44]], 3.5); dot(-84, -40, 5, '#8b8590', 3);
   box(-66, -42, 78, 30, 6, '#ffd23f', 4); txt('TOW', -28, -26, 20);
@@ -132,7 +132,7 @@ function towTruck(t, go) {
 M.rush = mini({
   id: 'rush', name: 'Rush Hour', time: 45, song: 'la', col: '#ff8a3c', winText: 'Smooth driving!', ...driving({}),
   how: 'Swipe left or right to dodge traffic. Tap the glowing button before boredom fills up. Three bumps and you are done.',
-  icon(t) { at(-52, -30, .95, 0, () => carSide(0, 0, 1, '#ff5a4e', t, BRICE)); at(70, -62, 1.4, Math.sin(t * 5) * .12, ICON.coffee); },
+  icon(t) { at(-52, -30, .95, 0, () => carSide(0, 0, 1, CAR, t, BRICE)); at(70, -62, 1.4, Math.sin(t * 5) * .12, ICON.coffee); },
   failText: 'Brice makes it to the office. Technically.',
   lateFail: 1, // in the story the tow truck pulls up after the map finishes the trip
   fail(t) { officeOutside(t); const go = t < 2.6; at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (go ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, go)); },
@@ -142,7 +142,7 @@ M.trip = mini({
   how: 'Swipe left or right to grab 16 snacks and songs. Watch out for cones and seagulls!',
   icon(t) { at(-56, -34, 1.1, 0, () => thing({ kind: 'taco' }, t)); at(56, -34, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t)); },
   failText: 'The seagulls would like to thank Brice for the snacks.',
-  fail(t) { sky('#59c4ea', '#ffe9b8', H * .6); rect(0, H * .5, W, 80, '#2f8fc4'); rect(0, H * .5 + 60, W, H, '#e9c88b'); carSide(200, H * .5 + 190, 1.9, '#ff5a4e', t, BRICE); for (let i = 0; i < 6; i++) at(70 + i * 54, H * .5 + 62 + (i % 2) * -46 + Math.sin(t * 6 + i) * 5, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t + i)); at(120, H * .5 + 10, .8, .2, () => thing({ kind: 'snack' }, t)); },
+  fail(t) { sky('#59c4ea', '#ffe9b8', H * .6); rect(0, H * .5, W, 80, '#2f8fc4'); rect(0, H * .5 + 60, W, H, '#e9c88b'); carSide(200, H * .5 + 190, 1.9, CAR, t, BRICE); for (let i = 0; i < 6; i++) at(70 + i * 54, H * .5 + 62 + (i % 2) * -46 + Math.sin(t * 6 + i) * 5, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t + i)); at(120, H * .5 + 10, .8, .2, () => thing({ kind: 'snack' }, t)); },
 });
 
 /* ===== office backdrop ===== */
