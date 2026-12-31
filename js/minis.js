@@ -341,9 +341,46 @@ function shed(t, lean = 0) {
   });
 }
 function woods(t = 0) { sky('#8fd0c8', '#fff0cf', H * .75); for (const [x, s] of [[30, 1.05], [110, .85], [206, 1.1], [296, .9], [376, 1.1]]) redwood(x, H * .68, s, 1); rect(-20, H * .68, W + 40, H, '#7fae62'); rect(-20, H * .74, W + 40, H, '#a5834f'); redwood(-8, H * .84, 1.75); redwood(412, H * .82, 1.65); for (const x of [58, 338]) for (let i = -2; i < 3; i++) line([[x, H * .79], [x + i * 13, H * .79 - 26 + Math.abs(i) * 6]], 5, '#3a9162'); }
-const SPOTS = [ // x, y from shed base, kind
-  [-112, -84, 'crack'], [92, -72, 'crack'], [-100, -246, 'crack'], [110, -186, 'leak'], [-60, -196, 'leak'], [58, -30, 'crack'], [-93, -140, 'bat'], [93, -150, 'mouse'], [60, -262, 'racc'], [-120, -20, 'mouse'], [-16, -300, 'racc'], [120, -10, 'leak'], [0, -100, 'ants'],
-];
+// Every building Definitely Level owns up here. The shed is always first, then four of the others in any order.
+// spots: x, y from the middle of its base, and what can go wrong there (c crack, l leak, a ants, m mouse, b bat, r raccoon).
+const sign = (s, x, y, w, r = -.04) => at(x, y, 1, r, () => { box(-w / 2, -17, w, 34, 5, '#ffd23f', 4); txt(s, 0, 1, 18, { max: w - 12 }); });
+const win = (x, y, w = 50, h = 46) => { box(x - w / 2, y - h / 2, w, h, 3, '#cdeeff', 4); line([[x, y - h / 2], [x, y + h / 2]], 3); };
+const SITES = {
+  shed: { draw() { at(-200, -H * .74, 1, 0, () => shed(0)); }, spots: [[-112, -84, 'ca'], [92, -72, 'ca'], [-100, -246, 'cr'], [110, -196, 'l'], [58, -26, 'cm'], [-93, -140, 'bm'], [93, -140, 'bm'], [60, -262, 'r'], [-120, -20, 'ma'], [0, -92, 'ac']] },
+  barn: { cols: ['#d9584a', '#5b8fc4', '#8a6fb0'], draw(col) {
+    poly([[-140, 0], [-140, -170], [-96, -262], [0, -312], [96, -262], [140, -170], [140, 0]], col, 5); poly([[-152, -164], [-104, -270], [0, -326], [104, -270], [152, -164], [138, -164], [94, -258], [0, -308], [-94, -258], [-138, -164]], '#fff6df', 4);
+    box(-52, -124, 104, 124, 2, '#fff6df', 4.5); line([[-50, -122], [50, -2]], 5, col); line([[50, -122], [-50, -2]], 5, col); win(0, -224, 54, 50); win(-98, -96, 44, 42); win(98, -96, 44, 42); sign('OPEN PLAN', 0, -160, 130);
+  }, spots: [[-104, -36, 'cma'], [104, -34, 'cma'], [-98, -92, 'bm'], [98, -92, 'bm'], [0, -218, 'b'], [-92, -170, 'cl'], [92, -172, 'cl'], [0, -56, 'ac'], [52, -300, 'r'], [-60, -272, 'lr']] },
+  lighthouse: { cols: ['#ff5a4e', '#4aa3df', '#3a9162'], draw(col) {
+    poly([[-88, 0], [-56, -240], [56, -240], [88, 0]], '#fff', 5); for (const [a, b] of [[-60, -105], [-150, -195]]) { const q = y => 88 + y * 32 / 240; poly([[-q(a), a], [-q(b), b], [q(b), b], [q(a), a]], col, 4); }
+    box(-72, -254, 144, 18, 4, '#8c79a8', 4.5); box(-38, -304, 76, 50, 3, '#fff0b0', 4.5); line([[0, -304], [0, -254]], 3); poly([[-50, -302], [0, -346], [50, -302]], col, 5); box(-22, -54, 44, 54, [20, 20, 2, 2], '#5b3f77', 4.5); dot(0, -174, 17, '#cdeeff', 4); box(86, -72, 74, 72, 3, '#fff6df', 4.5); poly([[78, -70], [123, -108], [168, -70]], '#8c79a8', 4.5); win(123, -38, 34, 32); sign('SEA VIEWS', 0, -84, 122);
+  }, spots: [[-60, -26, 'cma'], [54, -20, 'cma'], [0, -174, 'bm'], [-42, -128, 'cl'], [44, -130, 'cl'], [-24, -216, 'c'], [36, -214, 'cl'], [20, -276, 'b'], [123, -36, 'mb'], [140, -92, 'rl'], [-54, -262, 'r']] },
+  lookout: { cols: ['#c98d5b', '#8fb08a', '#d9a0a0'], draw(col) {
+    for (const q of [-1, 1]) line([[q * 104, 0], [q * 70, -176]], 17); for (const q of [-1, 1]) line([[q * 104, 0], [q * 70, -176]], 10, '#a4693f'); for (const [a, b, l] of [[-98, 78, 0], [98, -78, 0]]) { line([[a, -14], [b, -150]], 12); line([[a, -14], [b, -150]], 6, '#a4693f'); }
+    for (let k = 0; k < 7; k++) line([[-12, -12 - k * 24], [12, -12 - k * 24]], 5, INK); line([[-13, 0], [-13, -176]], 6); line([[13, 0], [13, -176]], 6);
+    box(-118, -190, 236, 18, 3, '#a4693f', 4.5); box(-96, -278, 192, 90, 3, col, 5); win(-52, -238, 62, 46); win(52, -238, 62, 46); poly([[-126, -274], [0, -336], [126, -274]], '#8c79a8', 5); sign('PENTHOUSE', 0, -186, 134, .03);
+  }, spots: [[-94, -46, 'ca'], [92, -50, 'ca'], [0, -108, 'cam'], [-52, -234, 'bm'], [54, -234, 'bm'], [-100, -204, 'lm'], [100, -206, 'lm'], [-44, -300, 'r'], [52, -296, 'cr'], [2, -250, 'cl'], [2, -30, 'ma']] },
+  yurt: { cols: ['#f2ead8', '#a8d0c0', '#e8b8a0'], draw(col) {
+    box(-146, -128, 292, 128, 10, col, 5); poly([[-164, -122], [-28, -244], [28, -244], [164, -122]], '#d9694f', 5); for (const q of [-86, -30, 30, 86]) line([[q * .22, -242], [q, -124]], 3); box(-32, -262, 64, 22, 8, '#8c79a8', 4.5);
+    box(-36, -104, 72, 104, [34, 34, 2, 2], '#5b7f8f', 4.5); dot(22, -48, 5, '#ffd23f', 3); win(94, -66, 56, 46); sign('NO CORNERS', 0, -146, 146, .03);
+  }, spots: [[-104, -86, 'c'], [-82, -28, 'cma'], [94, -62, 'bm'], [58, -18, 'ma'], [-130, -132, 'l'], [120, -134, 'l'], [-64, -192, 'cr'], [66, -190, 'cr'], [0, -62, 'ac'], [0, -272, 'r'], [134, -22, 'ca']] },
+  trailer: { cols: ['#8fd3e8', '#ffb3a0', '#c5b3e6'], draw(col) {
+    limb(-150, -40, -176, -30, 9, '#8b8590'); box(-150, -196, 300, 160, [58, 40, 16, 16], '#fff', 5); c.save(); c.beginPath(); c.roundRect(-148, -194, 296, 156, [56, 38, 14, 14]); c.clip(); rect(-150, -112, 300, 80, col); line([[-150, -112], [150, -112]], 4); c.restore();
+    for (const q of [-62, 74]) { dot(q, -26, 27, '#3a3148', 5); dot(q, -26, 11, '#d9d3dd', 3); } win(-88, -146, 74, 46); win(98, -146, 60, 46); box(-14, -168, 54, 130, 6, '#fff6df', 4.5); win(13, -140, 32, 32); dot(30, -96, 4, '#ffd23f', 3); poly([[-48, -200], [-40, -218], [16, -218], [24, -200]], '#8b8590', 4.5); for (const q of [-1, 1]) box(q * 128 - 9, -40, 18, 40, 2, '#a4693f', 4); sign('EASY TO MOVE', -72, -82, 132, .02);
+  }, spots: [[-90, -142, 'bm'], [100, -142, 'bm'], [92, -84, 'cla'], [134, -96, 'c'], [-16, -230, 'r'], [100, -204, 'lr'], [-112, -196, 'l'], [12, -66, 'ca'], [6, -14, 'ma'], [-112, -44, 'cl']] },
+  treehouse: { cols: ['#c98d5b', '#e0b070', '#9fb87a'], draw(col) {
+    poly([[-46, 0], [-34, -190], [-40, -320], [40, -320], [34, -190], [46, 0]], '#8b5a4c', 5); for (const [x, y, r] of [[-86, -318, 44], [80, -322, 46], [0, -346, 52]]) dot(x, y, r, '#56a565', 5);
+    box(-132, -148, 264, 16, 3, '#a4693f', 4.5); for (const q of [-1, 1]) limb(q * 104, -134, q * 34, -72, 10, '#a4693f'); box(-108, -248, 216, 100, 3, col, 5); for (const y of [-223, -198, -173]) line([[-106, y], [106, y]], 2.5, 'rgba(42,26,58,.3)'); poly([[-130, -244], [-90, -296], [96, -290], [130, -244]], '#d9694f', 5); win(-64, -194, 54, 50); box(26, -222, 52, 74, 3, '#5b3f77', 4.5); line([[92, -132], [104, 0]], 5); line([[118, -132], [130, 0]], 5); for (let k = 0; k < 5; k++) line([[95 + k * 2.4, -110 + k * 24], [120 + k * 2.4, -110 + k * 24]], 4); sign('UPPER FLOOR ONLY', 0, -106, 172, .03);
+  }, spots: [[-64, -190, 'bm'], [0, -44, 'ca'], [0, -226, 'c'], [-96, -158, 'ma'], [96, -238, 'l'], [-112, -240, 'l'], [92, -172, 'ca'], [-46, -284, 'r'], [52, -272, 'cr'], [52, -180, 'ac'], [112, -62, 'm']] },
+};
+const FLAW = { c: 'crack', l: 'leak', a: 'ants', m: 'mouse', b: 'bat', r: 'racc' };
+const PER = [3, 3, 4, 4, 4]; // problems per building
+function inspections() {
+  return ['shed', ...mix(Object.keys(SITES).slice(1)).slice(0, PER.length - 1)].map((k, i) => {
+    const seen = {}, spots = []; for (const [x, y, ks] of mix(SITES[k].spots)) { if (spots.length === PER[i]) break; const kind = pick([...ks]); if ((seen[kind] || 0) >= 2) continue; seen[kind] = (seen[kind] || 0) + 1; spots.push({ x: 200 + x, y, k: FLAW[kind], ph: rnd(0, 6), f: 0 }); }
+    return { k, col: pick(SITES[k].cols || ['']), spots };
+  });
+}
 function flaw(k, t, up = 1) {
   if (k === 'crack') { line([[-13, -17], [-3, -6], [-10, 3], [4, 9], [0, 20]], 5); line([[-3, -6], [10, -11]], 4); }
   if (k === 'leak') { const q = (t * 1.3) % 1; dot(0, -10, 9, '#4aa3df', 3, 6); c.beginPath(); c.moveTo(0, -4 + q * 26); c.quadraticCurveTo(9, 10 + q * 26, 0, 12 + q * 26); c.quadraticCurveTo(-9, 10 + q * 26, 0, -4 + q * 26); paint('#4aa3df', 3); }
@@ -353,25 +390,36 @@ function flaw(k, t, up = 1) {
   if (k === 'ants') for (let i = 0; i < 6; i++) { const q = -28 + (i * 11 + t * 9) % 60; dot(q, Math.sin(q * .3) * 5, 4, '#3b2720', 0, 3); dot(q + 5, Math.sin(q * .3) * 5, 2.6, '#3b2720', 0); }
 }
 M.inspect = mini({
-  id: 'inspect', name: 'Site Inspection', time: 40, col: '#3a9162', winText: 'All found!',
-  how: 'Tap all 10 problems before time runs out: cracks, leaks and pests. A wrong tap costs you 2 seconds.',
-  icon(t) { at(-70, -40, 1.5, 0, () => flaw('crack', t)); at(0, -44, 1.5, 0, () => flaw('leak', t)); at(70, -36, 1.4, 0, () => flaw('racc', t)); },
-  init(s) { s.spots = [...SPOTS].sort(() => Math.random() - .5).slice(0, 10).map(([x, y, k]) => ({ x: 200 + x, y: y, k, ph: rnd(0, 6), f: 0 })); s.found = 0; s.miss = []; },
-  vis: (s, p) => /mouse|bat|racc/.test(p.k) ? clamp(Math.sin(s.t * 1.25 + p.ph) * 3 + 1.6, 0, 1) : 1,
-  update(s, dt) { for (const m of s.miss) m.t += dt; s.miss = s.miss.filter(m => m.t < .8); for (const p of s.spots) if (p.f) p.f += dt; },
+  id: 'inspect', name: 'Site Inspection', time: 46, col: '#3a9162', winText: 'All inspected!',
+  how: 'Tap every crack, leak and pest in all 5 buildings. A wrong tap costs 2 seconds.',
+  icon(t) { at(-70, -40, 1.5, 0, () => flaw('crack', t)); at(0, -66, 1.4, 0, () => flaw('leak', t)); at(70, -36, 1.4, 0, () => flaw('racc', t)); },
+  init(s) { this.now = s; Object.assign(s, { jobs: inspections(), i: 0, move: 0, done: 0, miss: [] }); },
+  vis: (s, p) => /mouse|bat|racc/.test(p.k) ? clamp(Math.sin(s.t * 1.25 + p.ph) * 3 + 1.8, 0, 1) : 1,
+  update(s, dt) {
+    for (const m of s.miss) m.t += dt; s.miss = s.miss.filter(m => m.t < .8); const J = s.jobs[s.i]; for (const p of J.spots) if (p.f) p.f += dt;
+    if (s.done) { s.left += dt; if ((s.done += dt) > .95) { if (s.i === s.jobs.length - 1) return s.end(true); s.done = 0; s.i++; s.move = .35; } } // the clock waits while he stamps it and walks on
+    else if (s.move > 0) { s.left += dt; s.move = Math.max(0, s.move - dt); }
+  },
   draw(s, play) {
-    woods(s.t); shed(s.t); const b = H * .74;
-    for (const p of s.spots) at(p.x, b + p.y, 1, 0, () => { if (p.f) { const k = pop(p.f * 3); at(0, 0, k, 0, () => { dot(0, 0, 21, '#56bd6c', 4); txt('✓', 0, 1, 28, { col: '#fff' }); }); } else if (play || s.t) flaw(p.k, s.t + p.ph, M.inspect.g.vis(s, p)); });
-    person(58, H * .93, .95, { ...BRICE, hat: 'helmet', hatCol: '#ffd23f' }, s.found > 6 ? 'worried' : 'smug', 'hold', s.t); at(62, H * .93 - 62, 1, -.1, () => { box(-15, -19, 30, 36, 3, '#fff', 3.5); box(-7, -23, 14, 8, 2, '#8b8590', 2.5); });
-    box(150, H * .87, 226, 56, 18, '#fff6df', 4); txt(`${s.found} of 10 found`, 263, H * .87 + 29, 26);
+    const b = H * .74, J = s.jobs[s.i], left = J.spots.filter(p => !p.f).length, out = clamp((s.done - .62) / .33, 0, 1), x = s.over ? 0 : -out * out * 460 + (s.move / .35) ** 2 * 460; woods(s.t);
+    c.save(); c.translate(x, 0); at(200, b, 1, 0, () => { c.lineJoin = 'round'; SITES[J.k].draw(J.col); });
+    for (const p of J.spots) at(p.x, b + p.y, 1, 0, () => { if (p.f) at(0, 0, pop(p.f * 3), 0, () => { dot(0, 0, 21, '#56bd6c', 4); txt('✓', 0, 1, 28, { col: '#fff' }); }); else if (play || s.t) flaw(p.k, s.t + p.ph, this.vis(s, p)); });
+    if (s.done > .12) at(200, b - 150, pop((s.done - .12) * 5), -.16, () => { box(-122, -32, 244, 64, 10, 'rgba(255,255,255,.93)', 0); c.beginPath(); c.roundRect(-116, -26, 232, 52, 8); paint(null, 5, '#d8342b'); txt('INSPECTED', 0, 2, 37, { col: '#d8342b' }); });
+    c.restore();
+    person(58, H * .93, .95, { ...BRICE, hat: 'helmet', hatCol: '#ffd23f' }, s.done ? 'happy' : s.i > 2 ? 'worried' : 'smug', 'hold', s.t); at(62, H * .93 - 62, 1, -.1, () => { box(-15, -19, 30, 36, 3, '#fff', 3.5); box(-7, -23, 14, 8, 2, '#8b8590', 2.5); });
+    box(150, H * .855, 226, 74, 18, '#fff6df', 4); txt(left ? `${left} to find` : 'All found!', 263, H * .855 + 24, 24); s.jobs.forEach((q, i) => at(187 + i * 38, H * .855 + 64, .3, 0, () => house(0, 0, i < s.i || (i === s.i && !left) ? '#56bd6c' : i === s.i ? '#ffd23f' : '#d9d3dd')));
     for (const m of s.miss) txt('-2 sec', m.x, m.y - m.t * 40, 24, { col: '#ff5a4e', edge: '#fff', edgeW: 7 });
   },
   down(s, x, y) {
-    const b = H * .74; let best = null, bd = 34; for (const p of s.spots) if (!p.f && this.vis(s, p) > .3) { const d = Math.hypot(p.x - x, b + p.y - y); if (d < bd) { bd = d; best = p; } }
-    if (best) { best.f = .01; s.found++; SFX.good(); spray(best.x, b + best.y, 8, ['#ffd23f', '#56bd6c'], 160); if (s.found >= 10) s.end(true); } else if (y < H * .8 && y > 50) { s.left -= 2; s.miss.push({ x, y, t: 0 }); SFX.bad(); }
+    if (s.done || s.move) return; const b = H * .74, J = s.jobs[s.i]; let best = null, bd = 36; for (const p of J.spots) if (!p.f && this.vis(s, p) > .3) { const d = Math.hypot(p.x - x, b + p.y - y); if (d < bd) { bd = d; best = p; } }
+    if (best) { best.f = .01; SFX.good(); spray(best.x, b + best.y, 8, ['#ffd23f', '#56bd6c'], 160); if (J.spots.every(p => p.f)) { s.done = .001; setTimeout(SFX.boom, 160); } }
+    else if (y < H * .8 && y > 50 && !J.spots.some(p => p.f && p.f < .5 && Math.hypot(p.x - x, b + p.y - y) < 36)) { s.left -= 2; s.miss.push({ x, y, t: 0 }); SFX.bad(); }
   },
   failText: '"Structurally perfect," Brice writes on the form.',
-  fail(t) { woods(t); const f = clamp((t - 2) * 1.3, 0, 1); c.save(); c.translate(200, H * .74); c.scale(1, 1 - f * f * .93); c.translate(-200, -H * .74); shed(t, Math.sin(t * 9) * .02 * (1 - f)); c.restore(); if (f > .8) for (let i = 0; i < 9; i++) dot(20 + i * 46, H * .74 - (i % 3) * 14 - (t - 2.6) * 8, 34, 'rgba(255,246,223,.8)', 0); person(200, H * .84, 1.2, { ...BRICE, hat: 'helmet', hatCol: '#ffd23f' }, 'happy', 'salute', t); },
+  fail(t) {
+    const J = this.now ? this.now.jobs[this.now.i] : { k: 'shed' }; woods(t); const f = clamp((t - 2) * 1.3, 0, 1); at(200, H * .74, 1, Math.sin(t * 9) * .02 * (1 - f), () => { c.scale(1, 1 - f * f * .93); SITES[J.k].draw(J.col); });
+    if (f > .8) for (let i = 0; i < 9; i++) dot(20 + i * 46, H * .74 - (i % 3) * 14 - (t - 2.6) * 8, 34, 'rgba(255,246,223,.8)', 0); person(200, H * .84, 1.2, { ...BRICE, hat: 'helmet', hatCol: '#ffd23f' }, 'happy', 'salute', t);
+  },
 });
 
 /* ===== Range ===== */
