@@ -455,29 +455,36 @@ M.range = mini({
   id: 'range', name: 'Basic Mayhem', time: 30, col: '#7d8a4e', winText: 'Hoo-ah!',
   how: 'Tap targets as they pop up. Hit 25! When the sergeant yells PIE, swipe to dodge.',
   icon(t) { at(-54, 6, 1.1, 0, () => target()); at(58, -34, 1, t * 2, () => pie()); },
-  init(s) { Object.assign(s, { tg: [], next: .3, hit: 0, order: ORDERS[0], ot: 0, pie: null, pt: 7, splat: 0, booms: [], aim: -2.1, kick: 0, flash: 0, shot: null, mood: 0 }); },
+  init(s) { Object.assign(s, { tg: [], next: .3, hit: 0, order: ORDERS[0], ot: 0, pie: null, pt: 7, splat: 0, booms: [], aim: -2.1, kick: 0, flash: 0, shot: null, mood: 0, bird: null, birdIn: 0 }); },
   update(s, dt) {
     const q = s.ramp; if ((s.next -= dt) <= 0) { s.next = lerp(.95, .48, q); const row = Math.random() * 3 | 0, k = row === 2 && Math.random() < .5 ? 1 : 0; s.tg.push({ x: rnd(46, 354), y: k ? H * rnd(.3, .38) : H * [.52, .66, .4][row] + 6, k, t: 0, life: lerp(1.9, 1.25, q), v: Math.random() < .35 ? pick([-60, 60]) : 0 }); }
     for (const g of s.tg) { g.t += dt; g.x += g.v * dt; if (g.x < 36 || g.x > 364) g.v *= -1; } s.tg = s.tg.filter(g => g.t < g.life && !g.dead); for (const b of s.booms) b.t += dt; s.booms = s.booms.filter(b => b.t < .45);
     if ((s.ot += dt) > 3.4) { s.ot = 0; s.order = pick(ORDERS.filter(o => o !== s.order)); } s.splat = Math.max(0, s.splat - dt);
+    // The eagle glides over once he is on a roll, and comes back round until somebody shoots it. Then it does not.
+    if (!s.bird && s.hit >= 8 && (s.birdIn -= dt) <= 0) s.bird = { x: W + 60, y: 112, t: 0, dead: 0 };
+    if (s.bird) { const b = s.bird, land = H * .41 + 14; b.t += dt; if (!b.dead) { b.x -= dt * 62; b.y = 112 + Math.sin(b.t * 2) * 7; if (b.x < -60) { s.bird = null; s.birdIn = 1.5; } } else { b.dead += dt; if (b.dead > .7 && b.y < land) { b.y = Math.min(land, b.y + dt * (50 + (b.dead - .7) * 70)); b.x = clamp(b.x + Math.sin(b.dead * 4) * dt * 46, 50, W - 50); if (b.y === land) { G.shake = 5; tone(110, .2, 'triangle', .12, 60); spray(b.x, land, 6, ['#6b4a34', '#fff'], 120); } } } }
     s.kick = Math.max(0, s.kick - dt * 5.5); s.flash -= dt; s.mood -= dt; if (s.shot && (s.shot.t += dt) > .4) s.shot = null;
     if (!s.shot && s.tg.length) s.aim = lerp(s.aim, aimAt(s.tg[0].x, s.tg[0].y - 40), 1 - Math.exp(-dt * 9)); // between shots he tracks the oldest target
     if (!s.pie && (s.pt -= dt) <= 0) { s.pie = { t: 0 }; tone(880, .3, 'sine', .1, 440); } if (s.pie && !s.pie.ok && (s.pie.t += dt) > 1.5) { s.pie = null; s.pt = 8; s.splat = 2; SFX.bad(); G.shake = 10; } if (s.pie && s.pie.ok && (s.pie.t += dt) > 2.1) { s.pie = null; s.pt = 7.5; }
   },
   timeUp: s => s.hit >= 25,
   draw(s) {
-    range(); const big = s.hit; if (big > 8) at(80, H * .41, .55, 0, () => tank(s.t)); if (big > 16) at(300 - (s.t * 40 % 500) + 100, 90, 1, 0, () => eagle(s.t));
+    range(); const big = s.hit; if (big > 8) at(80, H * .41, .55, 0, () => tank(s.t)); if (s.bird) fallenOrFlying(s);
     for (const g of [...s.tg].sort((a, b) => a.y - b.y)) { const k = Math.min(1, g.t * 7, (g.life - g.t) * 7); at(g.x, g.y, 1, 0, () => { c.scale(1, Math.max(k, .02)); target(g.k); }); }
     if (s.shot && s.shot.t < .09) { const [gx, gy] = gripAt(), m = 90 * POST.s; line([[gx + Math.cos(s.aim) * m, gy + Math.sin(s.aim) * m], [s.shot.x, s.shot.y]], 5, '#fff6b0'); }
     if (s.shot && !s.shot.hit) for (let i = 0; i < 3; i++) dot(s.shot.x + (i - 1) * 13, s.shot.y - s.shot.t * 40 - (i % 2) * 8, 10 - s.shot.t * 20, 'rgba(255,246,223,.85)', 0);
+    if (s.bird && s.bird.dead) lastWord(s);
     for (const b of s.booms) { burst(b.x, b.y, 26 + b.t * 90, b.t < .2 ? '#ffd23f' : '#ff8a3c', 11, b.t * 3); }
     rect(-20, H * .8, W + 40, H, '#b98a4a'); line([[-20, H * .8], [W + 20, H * .8]], 4); for (let i = 0; i < 6; i++) box(-14 + i * 74, H * .8 - 14 - (i % 2) * 5, 72, 32, 14, '#d9b981', 4);
-    person(52, H - 6, 1.05, SARGE, 'angry', 'point', s.t); gunner(s, s.pie ? (s.pie.ok ? 'happy' : 'shock') : s.mood > 0 ? (s.shot && !s.shot.hit ? 'worried' : 'happy') : 'smug');
+    person(52, H - 6, 1.05, SARGE, 'angry', 'point', s.t); gunner(s, s.pie ? (s.pie.ok ? 'happy' : 'shock') : s.bird && s.bird.dead && s.bird.dead < 2.5 ? 'shock' : s.mood > 0 ? (s.shot && !s.shot.hit ? 'worried' : 'happy') : 'smug');
     bubble(s.pie ? (s.pie.ok ? 'NICE DODGE!' : 'PIE! SWIPE! SWIPE!') : s.order, 194, H * .8 + 7, 172, 92, H - 112, { size: 15 }); box(136, H - 54, 130, 44, 14, '#fff6df', 4); txt(`${s.hit} / 25`, 201, H - 31, 25);
     if (s.pie) { const q = s.pie.t / 1.5, k = .3 + q * q * 2.6; at(s.pie.ok ? 200 + (s.pie.t - s.pie.at) * 500 : 200, lerp(H * .3, H * .45, q), k, s.pie.t * 5, pie); }
     if (s.splat) for (const [x, y, r] of [[120, .3, 80], [250, .42, 95], [170, .58, 74], [320, .24, 50], [60, .5, 44]]) { c.globalAlpha = Math.min(1, s.splat); dot(x, H * y + (2 - s.splat) * 30, r, '#fff6df', 4); c.globalAlpha = 1; }
   },
-  down(s, x, y) { let b = null, bd = 48; for (const g of s.tg) { const d = Math.hypot(g.x - x, g.y - 40 - y); if (d < bd) { bd = d; b = g; } } if (b && !b.dead) { b.dead = 1; s.hit++; s.booms.push({ x: b.x, y: b.y - 40, t: 0 }); spray(b.x, b.y - 40, 7, ['#ff5a4e', '#fff', '#ffd23f'], 260); SFX.boom(); G.shake = 4; this.fire(s, b.x, b.y - 40, 1); } else if (!s.pie && y > 50 && y < H * .76) { SFX.chop(); this.fire(s, x, y, 0); } },
+  down(s, x, y) {
+    let b = null, bd = 48; const e = s.bird; for (const g of s.tg) { const d = Math.hypot(g.x - x, g.y - 40 - y); if (d < bd) { bd = d; b = g; } }
+    if (e && !e.dead && Math.hypot(e.x - 4 - x, e.y - y) < Math.min(bd, 46)) { e.dead = .001; e.x = clamp(e.x, 50, W - 50); this.fire(s, e.x, e.y, 2); s.order = 'THAT WAS THE MASCOT!'; s.ot = 0; spray(e.x, e.y, 14, ['#6b4a34', '#8a6248', '#fff'], 190, { g: 120 }); tone(640, 1.1, 'sine', .1, 150); return; }
+    if (b && !b.dead) { b.dead = 1; s.hit++; s.booms.push({ x: b.x, y: b.y - 40, t: 0 }); spray(b.x, b.y - 40, 7, ['#ff5a4e', '#fff', '#ffd23f'], 260); SFX.boom(); G.shake = 4; this.fire(s, b.x, b.y - 40, 1); } else if (!s.pie && y > 50 && y < H * .76) { SFX.chop(); this.fire(s, x, y, 0); } },
   fire(s, x, y, hit) { s.aim = aimAt(x, y); s.kick = 1; s.flash = .1; s.mood = .45; s.shot = { x, y, hit, t: 0 }; const [gx, gy] = gripAt(); G.parts.push({ x: gx, y: gy - 10, vx: rnd(60, 110), vy: -rnd(170, 230), l: .7, r: 4, a: 0, col: '#ffd23f', g: 700 }); }, // recoil, flash and one brass casing. A miss only kicks up dust
   swipe(s) { if (s.pie && !s.pie.ok) { s.pie.ok = 1; s.pie.at = s.pie.t; SFX.good(); } },
   failText: 'Every target survived. The sergeant\'s hat did not.',
@@ -485,7 +492,23 @@ M.range = mini({
 });
 function pie() { dot(0, 6, 34, '#d9a45c', 4, 14); dot(0, 0, 32, '#fff6df', 4, 15); for (const q of [-16, 0, 16]) dot(q, -8, 11, '#fff', 3); dot(0, -20, 6, '#ff5a4e', 3); }
 function tank(t) { box(-60, -30, 120, 28, 14, '#5f6b3a', 4); for (let i = 0; i < 4; i++) dot(-40 + i * 27, -14, 9, '#8b8590', 3); box(-34, -56, 68, 28, 10, '#7d8a4e', 4); limb(30, -46, 86, -54, 8, '#7d8a4e'); }
-function eagle(t) { const f = Math.sin(t * 7) * 16; poly([[-8, 0], [-58, -18 - f], [-40, 6], [-10, 12]], '#6b4a34', 3.5); poly([[8, 0], [58, -18 - f], [40, 6], [10, 12]], '#6b4a34', 3.5); dot(0, 6, 13, '#6b4a34', 3.5, 18); dot(-6, -12, 11, '#fff', 3.5); poly([[-16, -14], [-28, -8], [-15, -6]], '#ffc531', 3); dot(-9, -14, 2, INK, 0); }
+function eagle(t, dead = 0, down = 0) {
+  const flap = Math.sin(t * 7) * 16, w = down ? [[-9, -2], [-24, 10], [-15, 30], [-6, 14]] : dead ? [[-8, 0], [-50, -44 - Math.sin(t * 9) * 5], [-40, -8], [-10, 12]] : [[-8, 0], [-58, -18 - flap], [-40, 6], [-10, 12]]; // limp wings trail upwards as it drops, then fold
+  const wings = () => { poly(w, '#6b4a34', 3.5); poly(w.map(([x, y]) => [-x, y]), '#6b4a34', 3.5); }; if (!down) wings();
+  poly([[-6, 20], [-12, 34], [12, 34], [6, 20]], '#fff', 3); dot(0, 6, 13, '#6b4a34', 3.5, 18); if (down) wings();
+  dot(-6, -12, 12, '#fff', 3.5); poly([[-17, -14], [-30, -7], [-16, -5]], '#ffc531', 3);
+  if (!dead) { dot(-9, -14, 2, INK, 0); return line([[-15, -20], [-5, -17]], 2.5); }
+  dot(-7, -13, 5.2, '#fff', 2); dot(-7.6, -12, 3.2, INK, 0); dot(-8.8, -13.6, 1.2, '#fff', 0); line([[-13, -19], [-3, -23]], 2.5); // big wet eye, worried brow
+  if (!down) for (const o of [0, .5]) { const q = (dead * .8 + o) % 1; at(-6, -4 + q * 20, .7, 0, () => { c.globalAlpha = Math.min(1, (1 - q) * 4); sweat(0, 0); c.globalAlpha = 1; }); }
+}
+function fallenOrFlying(s) {
+  const b = s.bird, down = b.dead && b.y >= H * .41 + 13.5; at(b.x, b.y, b.dead ? 1.5 : 1.15, down ? 1.3 : b.dead ? Math.sin(b.dead * 4) * .22 : 0, () => eagle(s.t, b.dead, down));
+  if (down) { dot(b.x + 26, b.y + 13, 15, '#7fd0f5', 2.5, 4); const q = b.dead * .8 % 1; at(b.x + 24, b.y - 10 + q * 20, .95, 0, () => sweat(0, 0)); } // flat on its back, one tear at a time
+}
+function lastWord(s) { // stays readable in front of the targets, then lets the player get on with it
+  const b = s.bird, down = b.y >= H * .41 + 13.5; if (down && !b.hush) b.hush = b.dead + 2.6;
+  if (b.dead > .35 && !(b.dead > b.hush)) { const y = Math.max(46, b.y - 104); at(b.x, y + 44, pop((b.dead - .35) * 3), 0, () => { c.translate(-b.x, -y - 44); bubble('why?', b.x + (down ? 30 : 0), y, 96, b.x + (down ? 16 : -6), y + 60, { size: 24 }); }); }
+}
 
 /* ===== Cooking ===== */
 const STEPS = [

@@ -171,10 +171,11 @@ function pauseButton() {
 }
 function drawPause() {
   G.buttons = []; c.setTransform(G.k, 0, 0, G.k, 0, 0); c.drawImage(G.hold, 0, 0, W, H); rect(-5, -5, W + 10, H + 10, 'rgba(42,26,58,.6)');
-  box(28, H / 2 - 121, 344, 256, 26, INK, 0); box(28, H / 2 - 128, 344, 256, 26, '#fff6df', 5);
-  at(200, H / 2 - 124, 1, -.03, () => { box(-110, -26, 220, 52, 14, '#4aa3df', 5); txt('Paused', 0, 1, 31, { col: '#fff', edge: INK, edgeW: 7 }); });
-  txt('Take your time. Nothing moves until you do.', 200, H / 2 - 62, 18, { body: 1, max: 304 });
-  button('Keep going', 90, H / 2 - 30, 220, 58, () => pause(false), '#3fa35b', true); button(G.muted ? 'Sound: off' : 'Sound: on', 110, H / 2 + 48, 180, 48, mute, '#b567c9');
+const y = H / 2 - 158; box(28, y + 7, 344, 322, 26, INK, 0); box(28, y, 344, 322, 26, '#fff6df', 5);
+  at(200, y + 4, 1, -.03, () => { box(-110, -26, 220, 52, 14, '#4aa3df', 5); txt('Paused', 0, 1, 31, { col: '#fff', edge: INK, edgeW: 7 }); });
+  txt('Take your time. Nothing moves until you do.', 200, y + 62, 18, { body: 1, max: 304 });
+  button('Keep going', 90, y + 92, 220, 58, () => pause(false), '#3fa35b', true); button(G.muted ? 'Sound: off' : 'Sound: on', 110, y + 168, 180, 48, mute, '#b567c9');
+  button('Main menu', 110, y + 240, 180, 48, () => { P.down = false; radio(null); G.hold = null; G.solo = false; jump(0); }, '#ff8a3c');
 }
 
 /* ---------- loop ---------- */
