@@ -14,6 +14,11 @@ addEventListener('resize', resize); resize();
 /* ---------- sound ---------- */
 let ac; const song = new Audio(); song.preload = 'none'; song.src = CONFIG.song.files[0];
 let songKey = null, songOK = true, songTry = 0;
+// The song belongs to the car. Whatever started it (a phone coming back from a call, a slow connection catching up), outside a drive it is muted and stopped at once.
+const inCar = () => !!songKey && !G.muted && !G.hold;
+let priming = false;
+function carOnly() { if (inCar()) return; if (!song.muted) song.muted = true; if (!song.paused && !priming) song.pause(); }
+for (const e of ['play', 'playing', 'timeupdate']) song.addEventListener(e, carOnly);
 // If a source fails, try the next one. With none left the radio just stays silent and the game carries on.
 song.addEventListener('error', () => {
   const f = CONFIG.song.files[++songTry]; if (!f) { songOK = false; return; }
@@ -22,17 +27,17 @@ song.addEventListener('error', () => {
 function unlock() {
   if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   if (ac && ac.state === 'suspended') ac.resume();
-  if (songKey && song.paused && songOK && !G.muted && !G.hold) song.play().catch(() => {});
+  if (inCar() && song.paused && songOK) { song.muted = false; song.play().catch(() => {}); }
 }
 // Phones only allow sound that a finished tap started, so wake the song up on the first one.
 let primed = false;
 function prime() {
   unlock(); if (G.hold || primed || songKey || !songOK) return; primed = true; song.muted = true;
-  const done = () => { if (!songKey) song.pause(); song.muted = false; };
+  priming = true; const done = () => { priming = false; carOnly(); }; setTimeout(done, 4000); // silent either way: only radio() turns the sound up
   song.play().then(done, done);
 }
 addEventListener('click', prime); addEventListener('touchend', prime);
-function mute() { G.muted = !G.muted; if (G.muted) song.pause(); else if (songKey && songOK && !G.hold) song.play().catch(() => {}); }
+function mute() { G.muted = !G.muted; if (G.muted) song.pause(); else if (inCar() && songOK) { song.muted = false; song.play().catch(() => {}); } }
 function tone(f, d = .12, type = 'square', v = .06, to) {
   if (!ac || G.muted) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
   o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d);
@@ -50,11 +55,11 @@ function seekTo(key) {
 }
 function cue(key) { if (key && songOK && !songKey) { song.preload = 'auto'; seekTo(key); } }
 function radio(key) {
-  if (key === songKey) return; songKey = key; song.pause();
-  if (!key || !songOK) return; song.muted = false; seekTo(key);
-  if (!G.muted && !G.hold) song.play().catch(() => {});
+  if (key === songKey) return carOnly(); songKey = key; song.pause();
+  if (!key || !songOK) return carOnly(); seekTo(key);
+  if (inCar()) { song.muted = false; song.play().catch(() => {}); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (songKey && !G.muted && !G.hold && songOK) song.play().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (inCar() && songOK) { song.muted = false; song.play().catch(() => {}); } else carOnly(); });
 
 /* ---------- input ---------- */
 const P = { down: false, x: 0, y: 0, sx: 0, sy: 0 };
@@ -158,7 +163,7 @@ function pause(on) {
   if (on === !!G.hold || (on && !canPause())) return;
   P.down = false; G.scene.up && on && G.scene.up(P.x, P.y); // let go of anything being dragged
   if (on) { const f = document.createElement('canvas'); f.width = cv.width; f.height = cv.height; f.getContext('2d').drawImage(cv, 0, 0); G.hold = f; song.pause(); }
-  else { G.hold = null; if (songKey && songOK && !G.muted) song.play().catch(() => {}); }
+  else { G.hold = null; if (inCar() && songOK) { song.muted = false; song.play().catch(() => {}); } }
 }
 function pauseButton() {
   box(356, 8, 34, 34, 11, '#fff6df', 3.5); for (const x of [366, 375.5]) rect(x, 17, 5, 16, INK);
@@ -193,6 +198,6 @@ function draw(dt) {
 }
 let last = 0;
 function frame(n) {
-  requestAnimationFrame(frame); // first, so one bad frame can never freeze the game
+  requestAnimationFrame(frame); carOnly(); // first, so one bad frame can never freeze the game
   const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; if (G.paused) return; if (G.hold) drawPause(); else { step(dt); draw(dt); }
 }
