@@ -2,10 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>The Brice Is Right</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#ffd23f;color:#2a1a3a;font:800 1.2rem system-ui,sans-serif}h1{font-size:2.6rem;margin:0 1rem}</style>
+<meta name="claude:search" content="A cartoon phone game celebrating a new job. The player drives through traffic, plays quick office, inspection, target range and cooking mini games, and ends at a surprise party. Bright thick-outlined cartoon look, played upright with one thumb. Similar to a microgame collection.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2a1a3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#2a1a3a;overflow:hidden;color-scheme:dark}
+body{display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;touch-action:none}
+#credit{position:fixed;left:50%;transform:translateX(-50%);margin:0;padding:0 1.5em;box-sizing:border-box;text-align:center;color:#fff;font-family:Nunito,sans-serif;font-weight:800;line-height:1.5}#credit a{color:#ffd23f;padding:.4em 0}#credit[hidden]{display:none}
+</style>
 </head>
-<body><h1>The Brice Is Right</h1><p>Coming soon.</p></body>
+<body>
+<canvas id="game" role="img" aria-label="The Brice Is Right, a cartoon game played by tapping and swiping"></canvas>
+<p id="credit" hidden>Radio: <a href="https://kinggizzard.bandcamp.com/track/crumbling-castle" target="_blank" rel="noopener">"Crumbling Castle"</a> by King Gizzard &amp; the Lizard Wizard. Used unaltered under <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a>.</p>
+<script src="js/config.js?v=b266bc57"></script>
+<script src="js/draw.js?v=b266bc57"></script>
+<script src="js/engine.js?v=b266bc57"></script>
+<script src="js/minis.js?v=b266bc57"></script>
+<script src="js/scenes.js?v=b266bc57"></script>
+</body>
 </html>
