@@ -53,8 +53,9 @@ const title = {
     const ty = H * .155 + 66; box(143, ty, 114, 34, 17, '#fff6df', 3.5); txt('Dev', 176, ty + 18, 17); box(202, ty + 7, 44, 20, 10, G.dev ? '#56bd6c' : '#c9bfd6', 3); dot(G.dev ? 236 : 212, ty + 17, 8, '#fff', 3);
     G.buttons.push({ x: 133, y: ty - 6, w: 134, h: 46, cb: () => { G.dev = !G.dev; } });
     if (G.dev) {
-      const y0 = ty + 46, gap = Math.min(66, (H - 104 - y0) / 4); box(12, y0 - 2, 376, gap * 4 + 14, 20, 'rgba(255,246,223,.94)', 4);
+      const y0 = ty + 46, gap = Math.min(66, (H - 104 - y0) / 5); box(12, y0 - 2, 376, gap * 5 + 14, 20, 'rgba(255,246,223,.94)', 4);
       ORDER.forEach((k, i) => button(M[k].g.name, 22 + (i % 2) * 181, y0 + 7 + (i >> 1) * gap, 175, gap - 13, () => { G.solo = true; jump(SCENES.indexOf(M[k])); }, M[k].g.col));
+      button('Final cutscene', 22, y0 + 7 + 4 * gap, 356, gap - 13, () => { G.solo = false; jump(SCENES.indexOf(party)); }, '#ff5a8a'); // plays on through the message and scoreboard, then the menu
     }
     if (t > .4) button('Start the day', 80, H - 88, 240, 62, () => { G.solo = false; next(); }, '#ff5a4e', true);
   },
