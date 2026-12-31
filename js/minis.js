@@ -100,12 +100,22 @@ function radioFace(x, y, w, t) {
   const s = 'King Gizzard & the Lizard Wizard  ♪  Crumbling Castle  ♪  '; c.font = `17px ${TITLE}`; const q = c.measureText(s).width, o = (t * 42) % q; txt(s, x + 14 - o, y + 25, 17, { align: 'left', col: '#1f5a3c' }); txt(s, x + 14 - o + q, y + 25, 17, { align: 'left', col: '#1f5a3c' }); c.restore();
   for (let i = 0; i < 9; i++) rect(x + 14 + i * 9, y + 56 - (3 + Math.abs(Math.sin(t * 6 + i * 1.7)) * 9), 6, 3 + Math.abs(Math.sin(t * 6 + i * 1.7)) * 9, '#ff5a8a'); dot(x + w - 20, y + 51, 5.5, '#ffd23f', 2.5); dot(x + w - 40, y + 51, 5.5, '#ffd23f', 2.5);
 }
+// Back shell, fillings peeking over the fold, then the toasted front shell.
+function taco() {
+  const half = (r, dx, dy) => { c.beginPath(); c.moveTo(-r + dx, 16 + dy); c.bezierCurveTo(-r + dx, -r * .95 + dy, r + dx, -r * .95 + dy, r + dx, 16 + dy); c.quadraticCurveTo(r + dx, 20 + dy, r - 5 + dx, 20 + dy); c.lineTo(-r + 5 + dx, 20 + dy); c.quadraticCurveTo(-r + dx, 20 + dy, -r + dx, 16 + dy); c.closePath(); };
+  half(30, 3, -7); paint('#e39a2d', 3);
+  c.beginPath(); c.moveTo(-31, 8); for (let i = 0; i <= 8; i++) { const a = Math.PI * (1 - i / 8), m = Math.PI * (1 - (i - .5) / 8); c.quadraticCurveTo(Math.cos(m) * 39, 6 - Math.sin(m) * 33, Math.cos(a) * 31, 6 - Math.sin(a) * 24); } c.closePath(); paint('#6fcf5f', 2.5); // frilly lettuce
+  for (const [x, q, k] of [[-19, -9, '#8a4b2c'], [-7, -17, '#8a4b2c'], [7, -17, '#8a4b2c'], [20, -9, '#8a4b2c']]) dot(x, q, 6.5, k, 2);
+  for (const [x, q] of [[-13, -15], [14, -14]]) box(x - 5, q - 6, 10, 10, 2.5, '#ff5a4e', 2); for (const [x, q, a] of [[-24, -4, -.9], [-1, -20, .15], [6, -13, -.5], [25, -3, .9]]) at(x, q, 1, a, () => box(-2.5, -7, 5, 14, 1.5, '#ffe14d', 1.6)); // tomato and cheese
+  half(29, -1, 2); paint('#ffc53d', 3); for (const [x, q, k] of [[-15, 9, 2.2], [-5, -4, 1.7], [4, 11, 2], [12, 1, 2.3], [19, 13, 1.6], [-8, 15, 1.5]]) dot(x, q, k, '#d98a22', 0);
+  c.beginPath(); c.moveTo(-22, 8); c.quadraticCurveTo(-17, -8, -4, -11); paint(null, 3, 'rgba(255,255,255,.65)');
+}
 function thing(b, t) {
   dot(0, 0, 40, 'rgba(42,26,58,.25)', 0, 7);
   if (b.kind === 'car' || b.kind === 'van') { const h = b.kind === 'van' ? 74 : 42; box(-40, -14, 18, 16, 4, '#3a3148', 3); box(22, -14, 18, 16, 4, '#3a3148', 3); box(-32, -34 - h, 64, h + 10, [14, 14, 2, 2], b.col, 3.5); box(-25, -28 - h, 50, 24, 7, '#cdeeff', 3); box(-44, -38, 88, 30, 9, b.col, 3.5); rect(-42, -18, 84, 8, 'rgba(42,26,58,.18)'); box(-39, -32, 14, 9, 3, '#ff5a4e', 2.5); box(25, -32, 14, 9, 3, '#ff5a4e', 2.5); box(-13, -28, 26, 12, 2, '#fff', 2.5); }
   if (b.kind === 'cone') { poly([[-20, -2], [-6, -52], [6, -52], [20, -2]], '#ff8a3c', 3.5); poly([[-14, -20], [-10, -34], [10, -34], [14, -20]], '#fff', 2.5); box(-28, -6, 56, 9, 3, '#ff8a3c', 3.5); }
   if (b.kind === 'gull') { const f = Math.sin(t * 14) * 14; poly([[-10, -34], [-46, -44 - f], [-4, -22]], '#fff', 3); poly([[10, -34], [46, -44 - f], [4, -22]], '#fff', 3); dot(0, -26, 16, '#fff', 3.5, 18); dot(-5, -34, 2.5, INK, 0); dot(5, -34, 2.5, INK, 0); poly([[-6, -28], [6, -28], [0, -18]], '#ff9d1e', 2.5); }
-  if (!b.bad) { const y = -40 + Math.sin(t * 5) * 5; burst(0, y, 38, '#fff6b0', 9, t); if (b.kind === 'note') txt('♪', 0, y, 46, { col: '#b567c9', edge: INK, edgeW: 6 }); if (b.kind === 'snack') { box(-15, y - 20, 30, 40, 4, '#ff5a4e', 3); txt('CHIPS', 0, y, 11, { col: '#fff' }); } if (b.kind === 'taco') { c.beginPath(); c.arc(0, y + 10, 24, Math.PI, 0); c.closePath(); paint('#ffc531', 3); for (let i = -2; i < 3; i++) dot(i * 9, y - 12 + Math.abs(i) * 4, 6, '#56bd6c', 2); } }
+  if (!b.bad) { const y = -40 + Math.sin(t * 5) * 5; burst(0, y, 38, '#fff6b0', 9, t); if (b.kind === 'note') txt('♪', 0, y, 46, { col: '#b567c9', edge: INK, edgeW: 6 }); if (b.kind === 'snack') { box(-15, y - 20, 30, 40, 4, '#ff5a4e', 3); txt('CHIPS', 0, y, 11, { col: '#fff' }); } if (b.kind === 'taco') at(0, y + 2, 1.12, -.1, taco); }
 }
 function towTruck(t, go) {
   at(-134, -14, .95, -.2, () => carSide(0, 0, 1, '#ff5a4e', go ? t : 0)); // his car, empty, on the hook
