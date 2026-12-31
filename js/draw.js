@@ -145,16 +145,20 @@ function tower(x, y, w, h, col, rot = 0, cols = 4, rows = 6, sign) { // base cen
     if (sign) { box(-w / 2 - 10, -h - 30, w + 20, 34, 6, '#ff5a4e', 4); txt(sign, 0, -h - 12, 15, { col: '#fff', max: w + 4 }); }
   });
 }
+// A boxy little wagon-SUV: long glassy cabin, roof rails, dark cladding round the wheels and spoked rims. No badges.
 function carSide(x, y, s, col, t = 0, driver) {
   at(x, y, s, 0, () => {
-    const b = Math.sin(t * 22) * .8; dot(0, 2, 62, 'rgba(42,26,58,.25)', 0, 7);
-    c.save(); c.translate(0, b);
-    c.beginPath(); c.moveTo(-34, -38); c.quadraticCurveTo(-26, -68, -8, -68); c.lineTo(14, -68); c.quadraticCurveTo(28, -66, 38, -38); c.closePath(); paint('#cdeeff', 3.5);
-    if (driver) at(4, -44, .42, 0, () => head(0, 0, driver, 'happy', t));
-    line([[-2, -68], [-2, -38]], 4);
-    c.beginPath(); c.roundRect(-60, -40, 120, 30, [14, 18, 8, 8]); paint(col, 3.5); rect(-56, -20, 112, 7, 'rgba(42,26,58,.16)');
-    dot(57, -29, 5, '#ffe27a', 2.5); box(-62, -32, 6, 9, 2, '#ff5a4e', 2); c.restore();
-    for (const q of [-34, 34]) { dot(q, -9, 14, '#3a3148', 3.5); dot(q, -9, 6, '#d9d3dd', 2.5); }
+    const trim = '#4b4460', path = q => { c.beginPath(); q.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath(); }, front = [[1, -73], [16, -73], [35, -46], [1, -46]];
+    dot(0, 3, 66, 'rgba(42,26,58,.25)', 0, 7); c.save(); c.translate(0, Math.sin(t * 22) * .8);
+    line([[-44, -86], [14, -86]], 4.5, INK); for (const q of [-38, -14, 10]) line([[q, -86], [q, -79]], 4); // roof rails
+    c.beginPath(); c.moveTo(-59, -42); c.lineTo(-53, -73); c.quadraticCurveTo(-51, -80, -43, -80); c.lineTo(13, -80); c.quadraticCurveTo(21, -80, 26, -73); c.lineTo(46, -42); c.closePath(); paint(col, 3.5);
+    for (const q of [[[-51, -46], [-46, -73], [-33, -73], [-33, -46]], [[-27, -73], [-5, -73], [-5, -46], [-27, -46]], front]) { path(q); paint('#cdeeff', 2.8); }
+    if (driver) { c.save(); path(front); c.clip(); at(14, -54, .4, 0, () => { box(-26, 28, 52, 40, 12, driver.shirt, 3); head(0, 0, driver, 'happy', t); }); c.restore(); path(front); paint(null, 2.8); }
+    c.beginPath(); c.moveTo(-63, -18); c.lineTo(-63, -39); c.quadraticCurveTo(-63, -46, -56, -46); c.lineTo(40, -46); c.quadraticCurveTo(60, -43, 63, -32); c.lineTo(63, -18); c.quadraticCurveTo(63, -9, 55, -9); c.lineTo(-55, -9); c.quadraticCurveTo(-63, -9, -63, -18); c.closePath(); paint(col, 3.5);
+    c.save(); c.clip(); rect(-64, -19, 128, 12, trim); for (const q of [-36, 37]) dot(q, -8, 20.5, trim, 2.5); line([[-60, -36], [46, -36]], 2, 'rgba(255,255,255,.4)'); c.restore();
+    for (const q of [-30, -2]) line([[q, -44], [q, q < -9 ? -30 : -20]], 2.2); for (const q of [-13, 12]) line([[q - 5, -31], [q + 2, -31]], 3);
+    poly([[47, -41], [57, -37], [61, -30], [50, -31]], '#fff6c4', 2.5); box(-65, -41, 8, 14, 2.5, '#c9243f', 2.5); box(29, -52, 9, 8, 3, col, 2.5); c.restore(); // lights and door mirror
+    for (const q of [-36, 37]) { dot(q, -8, 14.5, '#3a3148', 3.5); dot(q, -8, 8.5, '#e6e1ea', 2); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + t * 9; line([[q, -8], [q + Math.cos(a) * 7, -8 + Math.sin(a) * 7]], 2, '#5d5470'); } dot(q, -8, 2.2, INK, 0); }
   });
 }
 function burst(x, y, r, col, n = 10, rot = 0) { const p = []; for (let i = 0; i < n * 2; i++) { const a = rot + i / n * Math.PI, q = i % 2 ? r * .62 : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } poly(p, col, 4); }
