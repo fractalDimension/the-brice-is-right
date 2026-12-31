@@ -15,8 +15,8 @@ const CONFIG = {
 const BRICE = { skin: '#f3c3a0', hair: '#46332a', style: 'fade', stache: '#a87b4a', eyes: '#7fa3ad', shirt: '#4aa3df', tie: '#ff5a4e', pants: '#34406b' };
 // size: height. at: where they stand in the group, across and how far back.
 const FAMILY = [
-  { who: 'father-in-law', size: .84, at: [36, 0], skin: '#e8b48a', hair: '#b9b3bf', style: 'short', stache: '#f4f0f6', glasses: 1, shirt: '#4fae6a', pants: '#6b4a34' },
-  { who: 'his wife', size: .92, at: [88, 24], skin: '#ecbd96', hair: '#d9d3dd', style: 'bun', shirt: '#b567c9', pants: '#5b3f77' },
+  { who: 'father-in-law', size: .84, at: [36, 0], skin: '#e8b48a', hair: '#66564f', style: 'short', stache: '#8b7568', glasses: 1, shirt: '#4fae6a', pants: '#6b4a34' },
+  { who: 'his wife', size: .92, at: [88, 24], skin: '#ecbd96', hair: '#94735a', style: 'bun', shirt: '#b567c9', pants: '#5b3f77' },
   { who: 'brother-in-law', size: 1, at: [143, 46], skin: '#e0aa80', hair: '#2f2530', style: 'short', shirt: '#ff8a3c', pants: '#34406b' },
   { who: 'other brother-in-law', size: 1, at: [260, 46], skin: '#e8b48a', hair: '#6b4630', style: 'short', beard: '#7d5439', shirt: '#2f9aa8', pants: '#34406b' },
   { who: 'his wife', size: .94, at: [320, 24], skin: '#f0c4a0', hair: '#5a3524', style: 'long', shirt: '#ff7fa5', pants: '#2f7f8f' },
