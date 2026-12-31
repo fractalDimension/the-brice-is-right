@@ -111,7 +111,8 @@ SCENES = [
   M.rush,
   trip('map-la2', 'home', 'la', [[-118.2, 33.95, 620]], () => G.results.rush ? 'Nearly at the office...' : 'The last few miles go a little differently.', ['home', 'la'], { time: 3.6, leg: 2, song: 'la', ride: () => G.results.rush ? null : t => at(-10, 4, .8, 0, () => towTruck(t, true)) }),
   story('arrive', [
-    { time: 5, get hold() { return G.results.rush === false; }, skip: failTime(M.rush.g), say: () => G.results.rush === false ? null : `Welcome to ${CONFIG.company}`, draw: t => { if (G.results.rush === false) return failScreen(M.rush.g, t, () => jump(SCENES.indexOf(M.rush)), () => G.scene.fwd()); // Rush Hour's fail plays here, once the tow truck arrives
+    { time: 5, say: () => G.results.rush === false ? 'Brice makes it to the office. Technically.' : `Welcome to ${CONFIG.company}`, draw: t => {
+      if (G.results.rush === false) { officeOutside(t); const on = t < 2.6; return at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (on ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, on)); }
       officeOutside(t); carSide(lerp(-90, 90, ease(t / 1.4)), H - 122, 1.1, CAR, t < 1.4 ? t : 0, t < 1.6 ? BRICE : null); if (t > 1.6) person(200, H - 104, 1.1, BRICE, 'happy', 'wave', t); } },
     { time: 4.4, draw: t => { office(); person(106, H * .8, 1.55, BRICE, 'happy', t > 2 ? 'cheer' : 'stand', t); person(290, H * .8, 1.55, BOSS, 'happy', 'point', t); bubble(t < 2.2 ? 'Ah, the new asset manager! Here is your desk.' : 'And here are all of our problems.', 236, H * .27, 270, 290, H * .8 - 232, { size: 19 }); } },
   ]),
@@ -135,3 +136,10 @@ SCENES = [
 ];
 window.GAME = { G, go, step, draw, SCENES, ORDER, P, ff(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); } };
 (document.fonts ? Promise.race([Promise.all([document.fonts.load('20px "Lilita One"'), document.fonts.load('800 20px Nunito')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).catch(() => {}).then(() => { const h = location.hash.slice(1), i = SCENES.findIndex(s => s.id === h); go(i > 0 ? i : 0); requestAnimationFrame(frame); });
+
+// Phones may hold on to an old copy of the page for ten minutes. On the home screen, ask which version is live and swap to it if this one is behind.
+async function freshen() {
+  const mine = (/[?&]v=(\w+)/.exec((document.querySelector('script[src*="engine.js"]') || {}).src) || [])[1]; if (!mine) return;
+  try { const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' }), live = r.ok && (await r.text()).trim(); if (live && /^\w{8}$/.test(live) && live !== mine && (!G.scene || G.scene.id === 'title') && pending === null && !location.search.includes(live)) location.replace(location.pathname + '?b=' + live); } catch (e) {}
+}
+freshen(); addEventListener('pageshow', e => { if (e.persisted) freshen(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });

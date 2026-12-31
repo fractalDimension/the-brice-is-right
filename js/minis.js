@@ -129,14 +129,17 @@ function towTruck(t, go) {
   if (!go) limb(12, -48, -8, -84 + Math.sin(t * 9) * 7, 10, BRICE.shirt), dot(-8, -90 + Math.sin(t * 9) * 7, 8, BRICE.skin); // waving out of the window
   for (const q of [-42, 26, 98]) { dot(q, -8, 15, '#3a3148'); dot(q, -8, 6, '#d9d3dd', 2.5); }
 }
+function roadside(t) {
+  const y = H * .62; sky('#ff9a76', '#ffe3a3', y); sun(86, y - 120, 30); cloud(300 - t * 3, 120, 1); cloud(90 + t * 2, 190, .7);
+  for (const [a, b, w] of [[196, 78, 30], [228, 132, 34], [264, 168, 38], [304, 112, 34], [340, 146, 30], [372, 70, 40]]) { rect(a, y - b, w, b, '#b8639a'); rect(a + w * .6, y - b, w * .4, b, '#a05189'); }
+  rect(-20, y, W + 40, H, '#8a9a5b'); line([[-20, y], [W + 20, y]], 4); palm(52, y + 34, 1.5, t); palm(352, y + 26, 1.2, t + 1); rect(-20, H - 176, W + 40, H, '#5d5470'); line([[-20, H - 176], [W + 20, H - 176]], 4); for (let i = 0; i < 5; i++) rect(i * 96 - 10, H - 96, 48, 7, '#fff6df');
+}
 M.rush = mini({
   id: 'rush', name: 'Rush Hour', time: 34, song: 'la', col: '#ff8a3c', winText: 'Smooth driving!', ...driving({}),
   how: 'Swipe left or right to dodge traffic. Tap the glowing button before boredom fills up. Three bumps and you are done.',
   icon(t) { at(-52, -30, .95, 0, () => carSide(0, 0, 1, CAR, t, BRICE)); at(70, -62, 1.4, Math.sin(t * 5) * .12, ICON.coffee); },
-  failTime: 2.9,
-  failText: 'Brice makes it to the office. Technically.',
-  lateFail: 1, // in the story the tow truck pulls up after the map finishes the trip
-  fail(t) { officeOutside(t); const go = t < 2.6; at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (go ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, go)); },
+  failTime: 2.9, failText: 'Brice will be arriving by tow truck.',
+  fail(t) { roadside(t); const go = t < 2.6; at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (go ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, go)); },
 });
 M.trip = mini({
   id: 'trip', name: 'Road Trip South', time: 26, song: 'sd', col: '#2f8fc4', winText: 'Snacked up!', ...driving({ coast: 1, goal: 16 }),
