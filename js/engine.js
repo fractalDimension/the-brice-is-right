@@ -100,6 +100,15 @@ function parts(dt) {
 }
 
 /* ---------- mini game frame ---------- */
+// The funny fail plays out (a tap skips to the end of it), then the player picks: try again or carry on with the story.
+const failTime = g => g.failTime || 2.4;
+function failScreen(g, t, again, on) {
+  const d = failTime(g), up = ease((t - d) * 3); g.fail(t);
+  if (up > 0) { c.save(); c.beginPath(); c.rect(-20, -20, W + 40, H - 146); c.clip(); c.translate(0, -56 * up); g.fail(t); c.restore(); } // slide the scene up so the caption does not cover anyone's feet
+  caption(g.failText, H - 106 - 66 * up);
+  if (t < d) { if (t > .5) txt('Tap to skip ahead', 200, H - 14, 14, { body: 1, col: '#fff', edge: INK, edgeW: 5 }); return; }
+  c.save(); c.translate(0, (1 - up) * 90); button('Retry', 24, H - 74, 170, 54, again, '#ff8a3c'); button('Continue', 206, H - 74, 170, 54, on, '#3fa35b', true); c.restore();
+}
 function mini(g) {
   let s, ph = 'intro', t = 0, won = false;
   const hud = () => {
@@ -116,11 +125,10 @@ function mini(g) {
       if (ph === 'play') { s.t += dt; s.ramp = Math.min(1, s.t / g.time); s.left -= dt; g.update(s, dt); if (s.left <= 0 && ph === 'play') end(g.timeUp ? g.timeUp(s) : false); }
       if (ph === 'end') s.et = t;
       if (ph === 'end' && t > 1.7) { if (won || (g.lateFail && !G.solo)) next(); else { ph = 'fail'; t = 0; if (!g.song) radio(null); } }
-      if (ph === 'fail' && t > 6.5) next();
     },
     draw() {
       if (ph === 'fail') {
-        g.fail(t); caption(g.failText); if (t > .3) txt('Tap to carry on', 200, H - 16, 15, { body: 1, col: '#fff', edge: INK, edgeW: 5 }); return;
+return failScreen(g, t, () => jump(G.i), next);
       }
       g.draw(s, ph === 'play');
       if (ph === 'play') hud();
@@ -135,7 +143,7 @@ function mini(g) {
       }
       if (ph === 'end') { const k = pop(t * 2.4); at(200, H * .42, k, -.06, () => { burst(0, 0, 150, won ? '#ffd23f' : '#c9bfd6', 14, t * .3); txt(won ? pick2(g.winText, 0) : 'Oh no!', 0, 0, 44, { col: '#fff', edge: INK, edgeW: 11, max: 230 }); }); }
     },
-    down(x, y) { if (ph === 'play') g.down && g.down(s, x, y); else if (ph === 'fail' && t > .5) next(); },
+    down(x, y) { if (ph === 'play') g.down && g.down(s, x, y); else if (ph === 'fail' && t > .5) t = Math.max(t, failTime(g)); },
     move(x, y, dx, dy, ms) { if (ph === 'play') g.move && g.move(s, x, y, dx, dy, ms); },
     up(x, y) { if (ph === 'play') g.up && g.up(s, x, y); },
     swipe(d) { if (ph === 'play') g.swipe && g.swipe(s, d); },
@@ -148,11 +156,11 @@ function story(id, beats, o = {}) {
   let b = 0, t = 0;
   const fwd = () => { if (b === beats.length - 1) return next(); t = 0; b++; beats[b].on && beats[b].on(); }; // the last beat stays up while the scene wipes away
   return {
-    id, sound: !o.quiet, get beat() { return b; }, get waits() { return !!beats[b].hold; }, over() { beats[b].over && beats[b].over(t); },
-    enter() { b = 0; t = 0; radio(o.song || null); beats[0].on && beats[0].on(); },
+    id, sound: !o.quiet, get beat() { return b; }, get waits() { return !!beats[b].hold && !beats[b].skip; }, over() { beats[b].over && beats[b].over(t); },
+    fwd, enter() { b = 0; t = 0; radio(o.song || null); beats[0].on && beats[0].on(); },
     update(dt) { t += dt; const q = beats[b]; if (!q.hold && t > (q.time || 4.5)) fwd(); },
     draw() { const q = beats[b]; q.draw(t); const say = typeof q.say === 'function' ? q.say() : q.say; if (say) caption(say); if (!q.hold && t > .6) txt('Tap to skip ahead', 200, H - 14, 14, { body: 1, col: '#fff', edge: INK, edgeW: 5 }); },
-    down() { if (t > .5 && !beats[b].hold) { SFX.tap(); fwd(); } },
+    down() { if (beats[b].hold && beats[b].skip) { if (t > .5) t = Math.max(t, beats[b].skip); return; } if (t > .5 && !beats[b].hold) { SFX.tap(); fwd(); } },
   };
 }
 

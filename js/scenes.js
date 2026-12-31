@@ -111,7 +111,8 @@ SCENES = [
   M.rush,
   trip('map-la2', 'home', 'la', [[-118.2, 33.95, 620]], () => G.results.rush ? 'Nearly at the office...' : 'The last few miles go a little differently.', ['home', 'la'], { time: 3.6, leg: 2, song: 'la', ride: () => G.results.rush ? null : t => at(-10, 4, .8, 0, () => towTruck(t, true)) }),
   story('arrive', [
-    { time: 5, say: () => G.results.rush === false ? M.rush.g.failText : `Welcome to ${CONFIG.company}`, draw: t => { if (G.results.rush === false) return M.rush.g.fail(t); officeOutside(t); carSide(lerp(-90, 90, ease(t / 1.4)), H - 122, 1.1, CAR, t < 1.4 ? t : 0, t < 1.6 ? BRICE : null); if (t > 1.6) person(200, H - 104, 1.1, BRICE, 'happy', 'wave', t); } },
+    { time: 5, get hold() { return G.results.rush === false; }, skip: failTime(M.rush.g), say: () => G.results.rush === false ? null : `Welcome to ${CONFIG.company}`, draw: t => { if (G.results.rush === false) return failScreen(M.rush.g, t, () => jump(SCENES.indexOf(M.rush)), () => G.scene.fwd()); // Rush Hour's fail plays here, once the tow truck arrives
+      officeOutside(t); carSide(lerp(-90, 90, ease(t / 1.4)), H - 122, 1.1, CAR, t < 1.4 ? t : 0, t < 1.6 ? BRICE : null); if (t > 1.6) person(200, H - 104, 1.1, BRICE, 'happy', 'wave', t); } },
     { time: 4.4, draw: t => { office(); person(106, H * .8, 1.55, BRICE, 'happy', t > 2 ? 'cheer' : 'stand', t); person(290, H * .8, 1.55, BOSS, 'happy', 'point', t); bubble(t < 2.2 ? 'Ah, the new asset manager! Here is your desk.' : 'And here are all of our problems.', 236, H * .27, 270, 290, H * .8 - 232, { size: 19 }); } },
   ]),
   M.budget, M.deal, M.rent,

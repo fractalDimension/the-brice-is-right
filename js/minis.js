@@ -133,6 +133,7 @@ M.rush = mini({
   id: 'rush', name: 'Rush Hour', time: 34, song: 'la', col: '#ff8a3c', winText: 'Smooth driving!', ...driving({}),
   how: 'Swipe left or right to dodge traffic. Tap the glowing button before boredom fills up. Three bumps and you are done.',
   icon(t) { at(-52, -30, .95, 0, () => carSide(0, 0, 1, CAR, t, BRICE)); at(70, -62, 1.4, Math.sin(t * 5) * .12, ICON.coffee); },
+  failTime: 2.9,
   failText: 'Brice makes it to the office. Technically.',
   lateFail: 1, // in the story the tow truck pulls up after the map finishes the trip
   fail(t) { officeOutside(t); const go = t < 2.6; at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (go ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, go)); },
@@ -141,6 +142,7 @@ M.trip = mini({
   id: 'trip', name: 'Road Trip South', time: 26, song: 'sd', col: '#2f8fc4', winText: 'Snacked up!', ...driving({ coast: 1, goal: 16 }),
   how: 'Swipe left or right to grab 16 snacks and songs. Watch out for cones and seagulls!',
   icon(t) { at(-56, -34, 1.1, 0, () => thing({ kind: 'taco' }, t)); at(56, -34, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t)); },
+  failTime: 2,
   failText: 'The seagulls would like to thank Brice for the snacks.',
   fail(t) { sky('#59c4ea', '#ffe9b8', H * .6); rect(0, H * .5, W, 80, '#2f8fc4'); rect(0, H * .5 + 60, W, H, '#e9c88b'); carSide(200, H * .5 + 190, 1.9, CAR, t, BRICE); for (let i = 0; i < 6; i++) at(70 + i * 54, H * .5 + 62 + (i % 2) * -46 + Math.sin(t * 6 + i) * 5, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t + i)); at(120, H * .5 + 10, .8, .2, () => thing({ kind: 'snack' }, t)); },
 });
@@ -196,6 +198,7 @@ M.budget = mini({
   },
   down(s) { s.sp = 0; },
   move(s, x, y, dx, dy, ms) { this.push(s, dx, ms); }, swipe(s, d) { if (!P.down) { s.sp = 0; this.push(s, d === 'left' ? -9 : d === 'right' ? 9 : 0); } },
+  failTime: 2.6,
   failText: 'The budget is now on the desk. All of it.',
   fail(t) { office('#ffe2b8'); deskTop(H * .74); const q = ease(t * 1.4); for (let i = 0; i < 46; i++) { const r = i / 46, x = 200 + Math.sin(i * 7.3) * (170 - r * 120), y = H * .74 + 26 - r * 180; bill(x, lerp(-60 - i * 9, y, q), 1.5, Math.sin(i * 3.1) * .8, pick2(['#fff', '#fff6df', '#ffe0ea', '#e3f4ff'], i % 4)); } if (t > .8) { limb(200, H * .74 - 150, 214 + Math.sin(t * 8) * 9, H * .74 - 214, 12, BRICE.shirt); dot(214 + Math.sin(t * 8) * 9, H * .74 - 222, 11, BRICE.skin); poly([[146, H * .74 - 122], [150, H * .74 - 152], [162, H * .74 - 136], [172, H * .74 - 156], [178, H * .74 - 122]], BRICE.hair); } },
 });
@@ -279,6 +282,7 @@ M.deal = mini({
   swipe(s, d) { if (!P.down && (d === 'left' || d === 'right')) this.choose(s, d === 'right'); },
   // buy: true, false, or null when the clock ran out. A miss holds the card still so he can see what was wrong.
   choose(s, buy) { if (s.out || !s.deck[s.n]) return; const ok = buy !== null && buy === !s.deck[s.n].flaw; s.out = { t: 0, buy, ok, f: this.bar(s), hold: ok ? .45 : 1.15 }; s.log.push(ok); ok ? (s.right++, SFX.good()) : (s.wrong++, SFX.bad()); },
+  failTime: 3.3,
   failText: 'Brice proudly presents his newest building.',
   fail(t) { sky('#59c4ea', '#d8f4ff', H * .7); cloud(80, 120, 1); cloud(300, 180, .8); rect(0, H * .66, W, H, '#8fd38a'); line([[0, H * .66], [W, H * .66]], 4); const f = clamp((t - 2.2) * 1.5, 0, 1), a = f * f * 1.45; c.save(); c.translate(210, H * .72); c.scale(1, Math.cos(a)); at(0, 0, 1.7, 0, () => { poly([[-66, 0], [-66, -140], [46, -156], [46, 0]], '#d9a86a', 4); for (let i = 0; i < 6; i++) box(-52 + (i % 2) * 48, -126 + (i / 2 | 0) * 38, 28, 24, 1, '#cdeeff', 2.5); txt('THIS SIDE UP', -10, -10, 13, { col: '#a4693f' }); }); c.restore(); if (f > .95) for (let i = 0; i < 6; i++) dot(70 + i * 56, H * .72 + (i % 2) * 8, 24 + Math.sin(t * 3 + i) * 3, 'rgba(255,255,255,.75)', 0); person(110, H * .8, 1.2, BRICE, f > .9 ? 'shock' : 'happy', f > .9 ? 'shrug' : 'hips', t); },
 });
@@ -334,6 +338,7 @@ M.rent = mini({
     for (let i = 0; i < 3; i++) { at(120 + i * 80, H * .91, 1, 0, () => { box(-22, -26, 44, 52, 4, i < s.won ? '#fff' : '#6d4530', 4); if (i < s.won) { for (let j = 0; j < 3; j++) line([[-13, -14 + j * 9], [13, -14 + j * 9]], 2.5, '#c9bfd6'); txt('✓', 0, 8, 30, { col: '#3fa35b' }); } }); }
   },
   down(s) { if (s.res !== null) return; s.res = Math.abs(this.p(s) - s.g) < s.w / 2 + .012; s.wait = 1.15; if (s.res) { s.won++; SFX.good(); spray(200, H * .8, 14, ['#ffd23f', '#56bd6c']); } else { s.lost++; SFX.bad(); G.shake = 6; } },
+  failTime: 4.4,
   failText: 'The tenant leaves with the deal. And the stapler.',
   fail(t) { office('#c9e6ff'); person(96, H * .78, 1.35, BRICE, 'shock', 'point', t); const x = 250 + ease((t - 1) / 4.5) * 220; person(x, H * .78 - Math.abs(Math.sin(t * 7)) * 8, 1.35, { ...TENANTS[4].o }, 'smug', 'wave', t * .5); at(x + 58, H * .78 - 172 - Math.abs(Math.sin(t * 7)) * 8, 1.2, -.3, () => { box(-24, 2, 48, 9, 3, '#8b8590', 3.5); box(-24, -12, 46, 12, [8, 3, 3, 3], '#ff5a4e', 3.5); }); },
 });
@@ -422,6 +427,7 @@ M.inspect = mini({
     if (best) { best.f = .01; SFX.good(); spray(best.x, b + best.y, 8, ['#ffd23f', '#56bd6c'], 160); if (J.spots.every(p => p.f)) { s.done = .001; setTimeout(SFX.boom, 160); } }
     else if (y < H * .8 && y > 50 && !J.spots.some(p => p.f && p.f < .5 && Math.hypot(p.x - x, b + p.y - y) < 36)) { s.left -= 2; s.miss.push({ x, y, t: 0 }); SFX.bad(); }
   },
+  failTime: 3.4,
   failText: '"Structurally perfect," Brice writes on the form.',
   fail(t) {
     const J = this.now ? this.now.jobs[this.now.i] : { k: 'shed' }; woods(t); const f = clamp((t - 2) * 1.3, 0, 1); at(200, H * .74, 1, Math.sin(t * 9) * .02 * (1 - f), () => { c.scale(1, 1 - f * f * .93); SITES[J.k].draw(J.col); });
@@ -487,6 +493,7 @@ M.range = mini({
     if (b && !b.dead) { b.dead = 1; s.hit++; s.booms.push({ x: b.x, y: b.y - 40, t: 0 }); spray(b.x, b.y - 40, 7, ['#ff5a4e', '#fff', '#ffd23f'], 260); SFX.boom(); G.shake = 4; this.fire(s, b.x, b.y - 40, 1); } else if (!s.pie && y > 50 && y < H * .76) { SFX.chop(); this.fire(s, x, y, 0); } },
   fire(s, x, y, hit) { s.aim = aimAt(x, y); s.kick = 1; s.flash = .1; s.mood = .45; s.shot = { x, y, hit, t: 0 }; const [gx, gy] = gripAt(); G.parts.push({ x: gx, y: gy - 10, vx: rnd(60, 110), vy: -rnd(170, 230), l: .7, r: 4, a: 0, col: '#ffd23f', g: 700 }); }, // recoil, flash and one brass casing. A miss only kicks up dust
   swipe(s) { if (s.pie && !s.pie.ok) { s.pie.ok = 1; s.pie.at = s.pie.t; SFX.good(); } },
+  failTime: 2.2,
   failText: 'Every target survived. The sergeant\'s hat did not.',
   fail(t) { range(); for (const [x, y] of [[70, .53], [160, .53], [250, .53], [340, .53]]) at(x, H * y + 6, 1.1, 0, () => target()); person(130, H * .84, 1.5, { ...SARGE, hole: 1 }, 'angry', 'hips', t); at(276, H * .84 - 92, 1.35, -2.2, () => { c.scale(1, -1); rifle(); }); person(290, H * .84, 1.35, { ...BRICE, shirt: '#7d8a4e', tie: 0, camo: 1, hat: 'helmet' }, 'worried', 'shrug', t); for (let i = 0; i < 3; i++) dot(140 + i * 6, H * .84 - 246 - ((t * 24 + i * 13) % 40), 5 + i, 'rgba(255,255,255,.8)', 0); },
 });
@@ -547,6 +554,7 @@ M.cook = mini({
   },
   up(s) { s.ang = null; if (s.k === 4 && !s.n) { s.px = 200; s.py = 0; } },
   swipe(s, d) { if (s.k === 2 && d === 'up' && !s.flash) { s.fold = 1; SFX.tap(); this.add(s, 1); } },
+  failTime: 3.4,
   failText: 'Luckily, the family found the box.',
   fail(t) { kitchen(); const y0 = H * .62; if (t < 2) { person(200, y0 + 26, 1.35, { ...BRICE, hat: 'chef', shirt: '#fff' }, 'shock', 'shrug', t); } else family(y0 + 22, t, { pose: i => i === 2 ? 'wave' : i > 4 ? 'cheer' : 'hold' }); box(-20, y0, W + 40, H, 0, '#e8dccb', 4); rect(-20, y0 + 6, W + 40, 9, '#fff'); if (t < 2) { for (let i = 0; i < 10; i++) dot(200 + Math.sin(i * 2.4) * 90 * Math.min(1, t), y0 + 30 - i * 14 * Math.min(1, t * 1.5), 38, i % 2 ? '#8b8590' : '#a9a3ae', 3.5); } else { macBox(188, y0 - 140, 1, .1); for (let i = 0; i < 4; i++) at(56 + i * 96, y0 + 52, .55, 0, () => dish(0, 0, 1, t + i)); } },
 });
