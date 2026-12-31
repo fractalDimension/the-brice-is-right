@@ -145,7 +145,6 @@ const deskTop = (y, h = 400) => { box(-20, y, W + 40, h, 0, '#8a5236', 4); rect(
 
 M.budget = mini({
   id: 'budget', name: 'Budget Balance', time: 40, col: '#b567c9', winText: 'Balanced!',
-  tilt: 1, howTilt: 'Tilt your phone to level the tower, or swipe the way it leans to push it back. Watch for surprise bills!', howSwipe: 'Push the way the tower leans.',
   how: 'Tower leaning? Swipe the way it leans to push it back. Slow swipes nudge, fast flicks whip. Watch for surprise bills!',
   icon(t) { at(0, 0, 1, Math.sin(t * 3) * .12, () => { ['#ff8a3c', '#4aa3df', '#ffd23f'].forEach((k, i) => box(-34 + i * 4, -28 - i * 26, 68 - i * 8, 25, 5, k)); }); },
   start: ['New roof', 'Elevator fix', 'Paint job'],
@@ -160,9 +159,8 @@ M.budget = mini({
   init(s) { Object.assign(s, { a: .025, v: 0, x: 200, dash: 0, sp: 0, whoosh: 0, stack: [], next: 1, fly: null }); s.bag = mix(this.bills); s.last = null; this.start.forEach((n, i) => s.stack.push({ n, col: ['#ff8a3c', '#4aa3df', '#ffd23f', '#56bd6c'][i] })); },
   update(s, dt) {
     // The finger already moved the tower in push(). Here it only falls, gets hit by bills, and Brice shuffles back to the middle.
-    const k = lerp(1.6, 3.8, s.t / 40); s.v += (k * s.a - (s.tilt ? 0 : (s.x - 200) / 150 * 1.1) - s.v * 1.6) * dt; s.a += s.v * dt;
-    if (s.tilt) { const T = Tilt.deg; s.a += (T - (s.lt || 0)) * .006; s.v += T * .11 * dt; s.lt = T; s.x = clamp(200 + T * 4.5, 60, 340); s.dash = T * .008; } // the tower slides to the low side, like on a real tray
-    else s.x = lerp(s.x, 200, 1 - Math.exp(-dt * 1.8)); s.dash = lerp(s.dash, 0, 1 - Math.exp(-dt * 9)); s.whoosh = Math.abs(s.whoosh) > dt ? s.whoosh - Math.sign(s.whoosh) * dt : 0;
+    const k = lerp(1.6, 3.8, s.t / 40); s.v += (k * s.a - (s.x - 200) / 150 * 1.1 - s.v * 1.6) * dt; s.a += s.v * dt;
+    s.x = lerp(s.x, 200, 1 - Math.exp(-dt * 1.8)); s.dash = lerp(s.dash, 0, 1 - Math.exp(-dt * 9)); s.whoosh = Math.abs(s.whoosh) > dt ? s.whoosh - Math.sign(s.whoosh) * dt : 0;
     if (!s.fly && (s.next -= dt) <= 0) { const d = Math.random() < .5 ? -1 : 1; s.fly = { d, q: 0, ...this.deal(s), col: pick(['#ff8a3c', '#4aa3df', '#ffd23f', '#56bd6c', '#ff5a8a', '#b567c9']) }; tone(700, .1, 'sine', .08); }
     if (s.fly && (s.fly.q += dt / 1.15) >= 1) { s.v += s.fly.d * -lerp(.45, .8, s.t / 40) * rnd(.8, 1.15); s.stack.push(s.fly); s.fly = null; s.next = lerp(2.4, 1.3, s.t / 40); SFX.chop(); G.shake = 5; }
     if (Math.abs(s.a) > .62) s.end(false);
@@ -176,7 +174,6 @@ M.budget = mini({
     let x = s.x, y = by - 20; s.stack.forEach((b, i) => { const r = s.a * (.7 + i / n * .7); at(x, y, 1, r, () => { box(-62 + (i % 3) * 3, -bh, 124 - (i % 3) * 6, bh, Math.min(6, bh * .25), b.col, bh < 24 ? 3 : 4); txt(b.n, 0, -bh / 2 + 1, fs, { col: '#fff', edge: INK, edgeW: 4, max: 108 }); }); x += Math.sin(r) * bh; y -= Math.cos(r) * bh; });
     if (s.fly) { const q = s.fly.q, sx = s.fly.d < 0 ? -80 : W + 80; const X = lerp(sx, x, ease(q)), Y = y - 20 - Math.sin(q * Math.PI) * 60; at(X, Y, 1, s.fly.d * (1 - q) * .5, () => { box(-62, -bh, 124, bh, 6, s.fly.col, 4); txt(s.fly.n, 0, -bh / 2 + 1, fs, { col: '#fff', edge: INK, edgeW: 4, max: 108 }); }); }
     if (s.last) { const k = pop((s.t - s.last.t) * 3.5); at(200, 80, k, 0, () => { box(-180, -30, 360, 64, 16, '#fff6df', 4); txt('Surprise bill: ' + s.last.n, 0, -11, 20, { col: '#c23b5e', max: 336 }); txt(s.last.why, 0, 15, 18, { body: 1, max: 336 }); }); }
-    if (s.tilt) at(66, H - 34, 1, 0, () => { box(-54, -15, 108, 30, 8, '#ffd23f', 4); box(-36, -8, 72, 16, 8, '#a8f0c0', 3); dot(clamp(-Tilt.deg * 1.5, -26, 26), 0, 6, '#fff', 2.5); line([[-10, -8], [-10, 8]], 2); line([[10, -8], [10, 8]], 2); }); // a spirit level, of course
     if (s.whoosh) for (let i = 0; i < 4; i++) { const q = -Math.sign(s.whoosh), x = s.x + q * 74, y = by - 40 - i * 34; line([[x, y], [x + q * (34 + (i % 2) * 18), y]], 5, '#fff'); }
     if (Math.abs(s.a) > .36) txt('Whoa!', 200, 210, 34, { col: '#ff5a4e', edge: '#fff', edgeW: 9 });
   },
@@ -188,7 +185,7 @@ M.budget = mini({
     s.x = clamp(s.x + d * (.8 + f * .45), 46, 354); s.a -= d * .0052 * f; s.v -= d * .0032 * Math.pow(f, 1.6); s.dash = clamp(s.dash + d * .02 * f, -.42, .42); if (f > 1.7) s.whoosh = Math.sign(d) * .22;
   },
   down(s) { s.sp = 0; },
-  move(s, x, y, dx, dy, ms) { if (!s.tilt) this.push(s, dx, ms); }, swipe(s, d) { if (!P.down) { s.sp = 0; this.push(s, d === 'left' ? -9 : d === 'right' ? 9 : 0); } },
+  move(s, x, y, dx, dy, ms) { this.push(s, dx, ms); }, swipe(s, d) { if (!P.down) { s.sp = 0; this.push(s, d === 'left' ? -9 : d === 'right' ? 9 : 0); } },
   failText: 'The budget is now on the desk. All of it.',
   fail(t) { office('#ffe2b8'); deskTop(H * .74); const q = ease(t * 1.4); for (let i = 0; i < 46; i++) { const r = i / 46, x = 200 + Math.sin(i * 7.3) * (170 - r * 120), y = H * .74 + 26 - r * 180; bill(x, lerp(-60 - i * 9, y, q), 1.5, Math.sin(i * 3.1) * .8, pick2(['#fff', '#fff6df', '#ffe0ea', '#e3f4ff'], i % 4)); } if (t > .8) { limb(200, H * .74 - 150, 214 + Math.sin(t * 8) * 9, H * .74 - 214, 12, BRICE.shirt); dot(214 + Math.sin(t * 8) * 9, H * .74 - 222, 11, BRICE.skin); poly([[146, H * .74 - 122], [150, H * .74 - 152], [162, H * .74 - 136], [172, H * .74 - 156], [178, H * .74 - 122]], BRICE.hair); } },
 });

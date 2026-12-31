@@ -83,24 +83,6 @@ function button(label, x, y, w, h, cb, col = '#ff5a4e', main) {
   txt(label, x + w / 2, y + h / 2 + 1, h * .44, { col: '#fff', edge: INK, edgeW: 5, max: w - 26 });
 }
 
-/* ---------- tilt ----------
-   Phones only. iPhones want a secure page, a finished tap and a yes in their own prompt. Anything short of that falls back to swiping. */
-const Tilt = {
-  can: 'ontouchstart' in window && 'DeviceOrientationEvent' in window && isSecureContext && self === top, on: false, busy: false, failed: false, deg: 0, raw: null, zero: 0, want: null,
-  read(e) { if (e.gamma == null || e.beta == null) return; const R = Math.PI / 180; Tilt.raw = Math.asin(clamp(Math.cos(e.beta * R) * Math.sin(e.gamma * R), -1, 1)) / R; Tilt.deg = clamp(Tilt.raw - Tilt.zero, -35, 35); }, // sideways lean, right side down is positive
-  level() { Tilt.zero = clamp(Tilt.raw || 0, -20, 20); Tilt.deg = 0; }, // however it is held now counts as level
-  async ask() {
-    Tilt.busy = true; let ok = false;
-    try {
-      const D = DeviceOrientationEvent; if (!D.requestPermission || await D.requestPermission() !== 'denied') {
-        addEventListener('deviceorientation', Tilt.read); for (let i = 0; i < 12 && Tilt.raw === null; i++) await new Promise(r => setTimeout(r, 100)); ok = Tilt.raw !== null; // silence means there is no sensor
-      }
-    } catch (e) {}
-    if (!ok) removeEventListener('deviceorientation', Tilt.read); Tilt.on = ok; Tilt.failed = !ok; Tilt.busy = false; return ok;
-  },
-};
-addEventListener('click', () => { const w = Tilt.want; Tilt.want = null; if (w) Tilt.ask().then(w); });
-
 /* ---------- particles ---------- */
 function spray(x, y, n, cols, sp = 220, o = {}) { for (let i = 0; i < (calm ? n / 3 : n); i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * sp; G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .4, l: rnd(.5, 1.1), r: rnd(3, 8), a: rnd(0, 6), col: pick(cols), g: o.g ?? 500 }); } }
 function confetti() { if (Math.random() < (calm ? .08 : .4)) G.parts.push({ x: rnd(0, W), y: -10, vx: rnd(-30, 30), vy: rnd(90, 170), l: 6, r: rnd(4, 8), a: rnd(0, 6), col: pick(['#ff5a8a', '#ffd23f', '#4aa3df', '#56bd6c', '#b567c9']), g: 20 }); }
@@ -139,13 +121,9 @@ function mini(g) {
         const k = pop(t * 2.2), h = 356; at(200, H / 2 - 20, k, 0, () => {
           box(-172, -h / 2 + 7, 344, h, 26, INK, 0); box(-172, -h / 2, 344, h, 26, '#fff6df', 5);
           at(0, -h / 2 + 4, 1, -.03, () => { box(-150, -26, 300, 52, 14, g.col || '#ff5a4e', 5); txt(g.name, 0, 1, 31, { col: '#fff', edge: INK, edgeW: 7, max: 270 }); });
-          g.icon(t); const L = wrap(Tilt.failed && g.tilt ? 'No tilt on this phone right now, so swipe instead. ' + g.howSwipe : g.tilt && Tilt.can ? g.howTilt : g.how, 292, 19, 1); L.forEach((l, i) => txt(l, 0, 30 + i * 25 - L.length * 5, 19, { body: 1 }));
+          g.icon(t); const L = wrap(g.how, 292, 19, 1); L.forEach((l, i) => txt(l, 0, 30 + i * 25 - L.length * 5, 19, { body: 1 }));
         });
-        const start = tilt => { if (ph !== 'intro') return; s.tilt = tilt; if (tilt) Tilt.level(); ph = 'play'; t = 0; }, scene = s;
-        if (t > .35 && g.tilt && Tilt.can && !Tilt.failed) {
-          if (Tilt.busy) txt('Waiting for your phone...', 200, H / 2 + 112, 19, { body: 1 });
-          else { button('Tilt', 46, H / 2 + 86, 148, 54, () => { Tilt.want = ok => { if (ok && s === scene) start(true); }; }, '#3fa35b', true); button('Swipe', 206, H / 2 + 86, 148, 54, () => start(false), '#4aa3df'); }
-        } else if (t > .35) button("Let's go", 110, H / 2 + 86, 180, 54, () => start(false), '#3fa35b', true);
+        if (t > .35) button("Let's go", 110, H / 2 + 86, 180, 54, () => { if (ph === 'intro') { ph = 'play'; t = 0; } }, '#3fa35b', true);
       }
       if (ph === 'end') { const k = pop(t * 2.4); at(200, H * .42, k, -.06, () => { burst(0, 0, 150, won ? '#ffd23f' : '#c9bfd6', 14, t * .3); txt(won ? pick2(g.winText, 0) : 'Oh no!', 0, 0, 44, { col: '#fff', edge: INK, edgeW: 11, max: 230 }); }); }
     },
