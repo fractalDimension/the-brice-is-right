@@ -14,7 +14,7 @@ const CONFIG = {
 };
 // How everyone looks. Only the father-in-law's look came from Michael; the rest are easy to change.
 const BRICE = { skin: '#f3c3a0', hair: '#46332a', style: 'fade', stache: '#a87b4a', eyes: '#7fa3ad', shirt: '#4aa3df', tie: '#ff5a4e', pants: '#34406b' };
-const CAR = '#e2cfa8'; // Brice's SUV, light tan
+const CAR = '#fbfaf8'; // Brice's SUV, white
 // size: height. at: where they stand in the group, across and how far back.
 const FAMILY = [
   { who: 'father-in-law', size: .84, at: [36, 0], skin: '#e8b48a', hair: '#66564f', style: 'short', stache: '#8b7568', glasses: 1, shirt: '#4fae6a', pants: '#6b4a34' },

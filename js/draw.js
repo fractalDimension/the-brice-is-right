@@ -154,7 +154,7 @@ function carSide(x, y, s, col, t = 0, driver) {
     for (const q of [[[-51, -46], [-46, -73], [-33, -73], [-33, -46]], [[-27, -73], [-5, -73], [-5, -46], [-27, -46]], front]) { path(q); paint('#cdeeff', 2.8); }
     if (driver) { c.save(); path(front); c.clip(); at(14, -54, .4, 0, () => { box(-26, 28, 52, 40, 12, driver.shirt, 3); head(0, 0, driver, 'happy', t); }); c.restore(); path(front); paint(null, 2.8); }
     c.beginPath(); c.moveTo(-63, -18); c.lineTo(-63, -39); c.quadraticCurveTo(-63, -46, -56, -46); c.lineTo(40, -46); c.quadraticCurveTo(60, -43, 63, -32); c.lineTo(63, -18); c.quadraticCurveTo(63, -9, 55, -9); c.lineTo(-55, -9); c.quadraticCurveTo(-63, -9, -63, -18); c.closePath(); paint(col, 3.5);
-    c.save(); c.clip(); rect(-64, -19, 128, 12, trim); for (const q of [-36, 37]) dot(q, -8, 20.5, trim, 2.5); line([[-60, -36], [46, -36]], 2, 'rgba(255,255,255,.4)'); c.restore();
+    c.save(); c.clip(); rect(-64, -19, 128, 12, trim); for (const q of [-36, 37]) dot(q, -8, 20.5, trim, 2.5); line([[-60, -36], [46, -36]], 2, 'rgba(42,26,58,.16)'); c.restore();
     for (const q of [-30, -2]) line([[q, -44], [q, q < -9 ? -30 : -20]], 2.2); for (const q of [-13, 12]) line([[q - 5, -31], [q + 2, -31]], 3);
     poly([[47, -41], [57, -37], [61, -30], [50, -31]], '#fff6c4', 2.5); box(-65, -41, 8, 14, 2.5, '#c9243f', 2.5); box(29, -52, 9, 8, 3, col, 2.5); c.restore(); // lights and door mirror
     for (const q of [-36, 37]) { dot(q, -8, 14.5, '#3a3148', 3.5); dot(q, -8, 8.5, '#e6e1ea', 2); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + t * 9; line([[q, -8], [q + Math.cos(a) * 7, -8 + Math.sin(a) * 7]], 2, '#5d5470'); } dot(q, -8, 2.2, INK, 0); }
