@@ -33,12 +33,12 @@ function driving(o) {
     timeUp: s => o.coast ? s.got >= o.goal : true,
     draw(s, play) {
       const y0 = hy(), y1 = dy();
-      if (o.coast) { sky('#59c4ea', '#ffe9b8', y0); sun(300, y0 - 56, 24); rect(-20, y0 - 24, 250, 26, '#2f8fc4'); poly([[210, y0 + 2], [270, y0 - 34], [330, y0 - 20], [430, y0 - 50], [430, y0 + 2]], '#c98d5b', 3); rect(-20, y0, W + 40, H, '#e9c88b'); poly([[-20, y0], [150, y0], [-20, y1 + 30]], '#3fa9d6', 0); }
+      if (o.coast) { sky('#59c4ea', '#ffe9b8', y0); sun(100, y0 - 56, 24); c.save(); c.translate(W, 0); c.scale(-1, 1); /* heading south, so the Pacific is on the right */ rect(-20, y0 - 24, 250, 26, '#2f8fc4'); poly([[210, y0 + 2], [270, y0 - 34], [330, y0 - 20], [430, y0 - 50], [430, y0 + 2]], '#c98d5b', 3); rect(-20, y0, W + 40, H, '#e9c88b'); poly([[-20, y0], [150, y0], [-20, y1 + 30]], '#3fa9d6', 0); c.restore(); }
       else { sky('#ff9a76', '#ffe3a3', y0); sun(86, y0 - 50, 26); for (const [a, b, w] of [[150, 44, 24], [176, 78, 22], [200, 96, 26], [229, 66, 24], [256, 84, 20], [280, 40, 30]]) { rect(a, y0 - b, w, b, '#b8639a'); rect(a + w * .6, y0 - b, w * .4, b, '#a05189'); } rect(-20, y0, W + 40, H, '#8a9a5b'); }
       cloud(330 - s.t * 2, y0 - 128, .8); cloud(60 + s.t * 1.5, y0 - 108, .6);
       const L = pt(-1.6, 1, s), R = pt(1.6, 1, s), L0 = pt(-1.6, 0, s), R0 = pt(1.6, 0, s); poly([[L[0], L[1]], [R[0], R[1]], [R0[0], R0[1]], [L0[0], L0[1]]], '#5d5470', 3.5);
       for (const l of [-.5, .5]) for (let i = 0; i < 9; i++) { const z = ((i / 9 - s.scroll) % 1 + 1) % 1, a = pt(l, z, s), b = pt(l, Math.min(1, z + .05), s); c.lineCap = 'butt'; line([[a[0], a[1]], [b[0], b[1]]], 1 + a[2] * 9, '#fff6df'); }
-      for (let i = 5; i >= 0; i--) { const z = ((i / 6 - s.scroll * .9) % 1 + 1) % 1; for (const d of [-1, 1]) { if (o.coast && d < 0) continue; const a = pt(d * 2.35, z, s); if (a[2] > .02) palm(a[0], a[1], a[2] * 1.7, s.t); } }
+      for (let i = 5; i >= 0; i--) { const z = ((i / 6 - s.scroll * .9) % 1 + 1) % 1; for (const d of [-1, 1]) { if (o.coast && d > 0) continue; const a = pt(d * 2.35, z, s); if (a[2] > .02) palm(a[0], a[1], a[2] * 1.7, s.t); } }
       if (!o.coast) { const z = 1 - (s.t * .1 % 1), a = pt(0, z, s), k = a[2] * 1.5; if (k > .06 && z > .12) { const yy = a[1] - 190 * k; line([[a[0] - 230 * k, a[1]], [a[0] - 230 * k, yy]], 8 * k); line([[a[0] + 230 * k, a[1]], [a[0] + 230 * k, yy]], 8 * k); box(a[0] - 235 * k, yy - 60 * k, 470 * k, 74 * k, 6 * k, '#2f8f5b', 4 * k + 1); txt('LOS ANGELES', a[0], yy - 23 * k, 44 * k, { col: '#fff' }); } }
       for (const b of [...s.obs].sort((a, b) => b.z - a.z)) { const [x, y, q] = pt(b.l, b.z, s); at(x, y, q * 1.75, 0, () => thing(b, s.t)); }
       // windscreen frame and dashboard
