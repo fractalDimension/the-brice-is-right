@@ -76,6 +76,7 @@ function head(x, y, o, face, t = 0) {
     const hr = o.hair, st = o.style;
     if (st === 'long') { c.beginPath(); c.moveTo(-34, -8); c.quadraticCurveTo(-40, 34, -27, 38); c.lineTo(27, 38); c.quadraticCurveTo(40, 34, 34, -8); c.closePath(); paint(hr, 3.5); }
     if (st === 'bun') dot(0, -36, 14, hr, 3.5);
+    if (st === 'pigtails') for (const q of [-1, 1]) { at(q * 35, -2, 1, q * -.35, () => { c.beginPath(); c.moveTo(0, -8); c.quadraticCurveTo(q * 24, 4, q * 7, 36); c.quadraticCurveTo(q * -10, 18, 0, -8); c.closePath(); paint(hr, 3.5); }); }
     if (st === 'curly') for (let i = 0; i < 9; i++) { const a = Math.PI * (.92 + i / 8 * 1.16); dot(Math.cos(a) * 30, Math.sin(a) * 30 + 2, 13, hr, 3.5); }
     const ear = st === 'fade' ? 8.5 : 7; dot(-31, 3, ear, o.skin); dot(31, 3, ear, o.skin);
     dot(0, 0, 31, o.skin, 3.5, 32);
@@ -91,6 +92,7 @@ function head(x, y, o, face, t = 0) {
       else { c.quadraticCurveTo(-34, -35, 0, -35); c.quadraticCurveTo(34, -35, 32, 1); c.quadraticCurveTo(22, -20, 0, -19); c.quadraticCurveTo(-22, -20, -32, 1); }
       paint(hr, 3.5);
     } else { line([[-27, -2], [-31, 8]], 8, hr); line([[27, -2], [31, 8]], 8, hr); }
+    if (o.bow) for (const q of [-1, 1]) dot(q * 33, -9, 6.5, o.bow, 3);
     const blink = !o.lid && (t % 3.4) > 3.25, [gx, gy] = o.gaze || [face === 'worried' ? 0 : 1, 0], lid = o.lid || 0;
     const big = face === 'shock' ? 8 : 6;
     for (const s of [-1, 1]) {
@@ -164,3 +166,8 @@ const ICON = {
   coffee() { c.beginPath(); c.arc(16, 0, 8, 0, TAU); paint(null, 4); poly([[-15, -14], [15, -14], [11, 17], [-11, 17]], '#fff', 3); poly([[-14, -5], [14, -5], [12, 7], [-12, 7]], '#a4693f', 2); box(-18, -20, 36, 8, 3, '#5b3f77', 3); },
   sing() { limb(-10, 14, 2, 0, 7, '#5b3f77'); dot(8, -8, 12, '#d9d3dd', 3); line([[0, -12], [14, 0]], 2); line([[4, -18], [18, -5]], 2); },
 };
+
+// Everyone together, the back row first. x0 and k squeeze the group sideways; o.pose can differ per person.
+function family(y, t, o = {}) {
+  FAMILY.map((f, i) => [f, i]).sort((a, b) => b[0].at[1] - a[0].at[1]).forEach(([f, i]) => person((o.x0 || 0) + f.at[0] * (o.k || 1), y - f.at[1], f.size * (o.s || 1.02), o.hats ? { ...f, hat: 'party', hatCol: o.hats[i % o.hats.length] } : f, o.face || 'happy', (o.pose && o.pose(i)) || 'cheer', t + i * .4));
+}

@@ -124,7 +124,7 @@ function towTruck(t, go) {
   box(-66, -42, 78, 30, 6, '#ffd23f', 4); txt('TOW', -28, -26, 20);
   box(0, -98, 104, 86, [18, 26, 8, 8], '#ffd23f', 4); box(94, -48, 32, 36, [4, 12, 6, 6], '#ffd23f', 4); dot(119, -34, 5, '#fff', 3);
   box(10, -90, 86, 48, 10, '#cdeeff', 3.5); c.save(); c.beginPath(); c.roundRect(12, -88, 82, 44, 9); c.clip();
-  at(32, -58, .62, 0, () => { box(-26, 28, 52, 40, 12, BRICE.shirt); head(0, 0, BRICE, go ? 'worried' : 'happy', t); }); at(75, -58, .62, 0, () => { box(-26, 28, 52, 40, 12, FAMILY[1].shirt); head(0, 0, { ...FAMILY[1], shirt: '#4fae6a' }, 'smug', t + 1); }); c.restore();
+  at(32, -58, .62, 0, () => { box(-26, 28, 52, 40, 12, BRICE.shirt); head(0, 0, BRICE, go ? 'worried' : 'happy', t); }); at(75, -58, .62, 0, () => { box(-26, 28, 52, 40, 12, TOW_DRIVER.shirt); head(0, 0, TOW_DRIVER, 'smug', t + 1); }); c.restore();
   box(38, -108, 26, 11, 5, (t * 5 | 0) % 2 ? '#ff5a4e' : '#ff9d1e', 3.5);
   if (!go) limb(12, -48, -8, -84 + Math.sin(t * 9) * 7, 10, BRICE.shirt), dot(-8, -90 + Math.sin(t * 9) * 7, 8, BRICE.skin); // waving out of the window
   for (const q of [-42, 26, 98]) { dot(q, -8, 15, '#3a3148'); dot(q, -8, 6, '#d9d3dd', 2.5); }
@@ -502,7 +502,7 @@ M.cook = mini({
   add(s, q) { s.n += q; if (s.n >= STEPS[s.k].need - .001) { s.k++; s.n = 0; s.flash = .7; s.ang = null; SFX.good(); if (s.k >= STEPS.length) { s.k = 4; s.n = 1; s.end(true); } } },
   draw(s) {
     kitchen(); const y0 = H * .62, st = STEPS[s.k], serve = s.k === 4; const cy = H * .74;
-    if (serve) FAMILY.forEach((f, i) => person(56 + i * 96, y0 + 22, .98, f, s.n ? 'happy' : 'happy', 'cheer', s.t + i)); else person(112, y0 + 26, 1.3, { ...BRICE, hat: 'chef', shirt: '#fff', tie: '#ff5a4e' }, s.n > 0 ? 'happy' : 'smug', 'hold', s.t);
+    if (serve) family(y0 + 22, s.t, { x0: 4, k: .87, s: .95 }); else person(112, y0 + 26, 1.3, { ...BRICE, hat: 'chef', shirt: '#fff', tie: '#ff5a4e' }, s.n > 0 ? 'happy' : 'smug', 'hold', s.t);
     box(-20, y0, W + 40, H, 0, '#e8dccb', 4); rect(-20, y0 + 6, W + 40, 9, '#fff'); macBox(serve ? 366 : 344, y0 + 22, serve ? .8 : 1.15, .04 + (s.box ? Math.sin(s.t * 40) * .05 : 0)); if (s.box) bubble('No! We do this the hard way.', 250, y0 - 180, 220, 336, y0 - 72, { size: 16 });
     at(200, cy + 40, 1, 0, () => {
       if (s.k === 0) { box(-130, -34, 260, 84, 14, '#c98d5b', 4); const n = s.n; for (let i = 0; i < 12 - n; i++) box(-104 + (i + n) * 14, -36, 15, 44, 2, '#ffb01e', 3); for (let i = 0; i < n; i++) at(-104 + i * 12, 22 + (i % 3) * 6, 1, i, () => box(-7, -4, 14, 8, 2, '#ffc531', 2.5)); at(-104 + n * 14, -44 - (P.down ? 0 : 26), 1, 0, () => { poly([[-5, 46], [-5, -34], [34, -34], [34, 20]], '#d9d3dd', 4); box(-4, -84, 17, 52, 6, '#5b3f77', 4); }); }
@@ -524,5 +524,5 @@ M.cook = mini({
   up(s) { s.ang = null; if (s.k === 4 && !s.n) { s.px = 200; s.py = 0; } },
   swipe(s, d) { if (s.k === 2 && d === 'up' && !s.flash) { s.fold = 1; SFX.tap(); this.add(s, 1); } },
   failText: 'Luckily, the family found the box.',
-  fail(t) { kitchen(); const y0 = H * .62; if (t < 2) { person(200, y0 + 26, 1.35, { ...BRICE, hat: 'chef', shirt: '#fff' }, 'shock', 'shrug', t); } else FAMILY.forEach((f, i) => person(56 + i * 96, y0 + 22, .98, f, 'happy', i === 1 ? 'cheer' : 'hold', t + i)); box(-20, y0, W + 40, H, 0, '#e8dccb', 4); rect(-20, y0 + 6, W + 40, 9, '#fff'); if (t < 2) { for (let i = 0; i < 10; i++) dot(200 + Math.sin(i * 2.4) * 90 * Math.min(1, t), y0 + 30 - i * 14 * Math.min(1, t * 1.5), 38, i % 2 ? '#8b8590' : '#a9a3ae', 3.5); } else { macBox(152, y0 - 106, 1, .1); for (let i = 0; i < 4; i++) at(56 + i * 96, y0 + 52, .55, 0, () => dish(0, 0, 1, t + i)); } },
+  fail(t) { kitchen(); const y0 = H * .62; if (t < 2) { person(200, y0 + 26, 1.35, { ...BRICE, hat: 'chef', shirt: '#fff' }, 'shock', 'shrug', t); } else family(y0 + 22, t, { pose: i => i === 2 ? 'wave' : i > 4 ? 'cheer' : 'hold' }); box(-20, y0, W + 40, H, 0, '#e8dccb', 4); rect(-20, y0 + 6, W + 40, 9, '#fff'); if (t < 2) { for (let i = 0; i < 10; i++) dot(200 + Math.sin(i * 2.4) * 90 * Math.min(1, t), y0 + 30 - i * 14 * Math.min(1, t * 1.5), 38, i % 2 ? '#8b8590' : '#a9a3ae', 3.5); } else { macBox(188, y0 - 140, 1, .1); for (let i = 0; i < 4; i++) at(56 + i * 96, y0 + 52, .55, 0, () => dish(0, 0, 1, t + i)); } },
 });
