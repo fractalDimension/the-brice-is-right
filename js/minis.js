@@ -10,9 +10,9 @@ function driving(o) {
   return {
     init(s) { Object.assign(s, { lane: 0, cam: 0, obs: [], wave: .4, scroll: 0, bore: 22, want: null, wt: 1.2, hits: 0, got: 0, bump: 0, note: 0, sing: 0, mood: null, mt: 9, swiped: -9 }); s.score = 0; },
     update(s, dt) {
-      const sp = lerp(.42, .66, s.t / 45); s.scroll += dt * sp * 1.6; s.cam = lerp(s.cam, s.lane, 1 - Math.exp(-dt * 11)); s.bump = Math.max(0, s.bump - dt); s.note = Math.max(0, s.note - dt); s.sing = Math.max(0, s.sing - dt); s.mt += dt;
+      const sp = lerp(.42, .66, s.ramp); s.scroll += dt * sp * 1.6; s.cam = lerp(s.cam, s.lane, 1 - Math.exp(-dt * 11)); s.bump = Math.max(0, s.bump - dt); s.note = Math.max(0, s.note - dt); s.sing = Math.max(0, s.sing - dt); s.mt += dt;
       if ((s.wave -= dt) <= 0) {
-        s.wave = lerp(1.5, 1.02, s.t / 40); const free = [-1, 0, 1].sort(() => Math.random() - .5);
+        s.wave = lerp(1.5, 1.02, s.ramp); const free = [-1, 0, 1].sort(() => Math.random() - .5);
         const n = Math.random() < (o.coast ? .15 : .5) ? 2 : 1;
         for (let i = 0; i < n; i++) s.obs.push({ l: free[i], z: 1, bad: 1, kind: o.coast ? pick(['cone', 'gull']) : pick(['car', 'car', 'van']), col: pick(['#4aa3df', '#ffd23f', '#b567c9', '#56bd6c', '#fff']) });
         if (o.coast) s.obs.push({ l: free[2], z: 1, bad: 0, kind: pick(['note', 'snack', 'taco']) });
@@ -130,7 +130,7 @@ function towTruck(t, go) {
   for (const q of [-42, 26, 98]) { dot(q, -8, 15, '#3a3148'); dot(q, -8, 6, '#d9d3dd', 2.5); }
 }
 M.rush = mini({
-  id: 'rush', name: 'Rush Hour', time: 45, song: 'la', col: '#ff8a3c', winText: 'Smooth driving!', ...driving({}),
+  id: 'rush', name: 'Rush Hour', time: 34, song: 'la', col: '#ff8a3c', winText: 'Smooth driving!', ...driving({}),
   how: 'Swipe left or right to dodge traffic. Tap the glowing button before boredom fills up. Three bumps and you are done.',
   icon(t) { at(-52, -30, .95, 0, () => carSide(0, 0, 1, CAR, t, BRICE)); at(70, -62, 1.4, Math.sin(t * 5) * .12, ICON.coffee); },
   failText: 'Brice makes it to the office. Technically.',
@@ -138,7 +138,7 @@ M.rush = mini({
   fail(t) { officeOutside(t); const go = t < 2.6; at(lerp(-230, 236, ease(t / 2.6)), H - 142 + (go ? Math.sin(t * 30) * 1.2 : 0), 1, 0, () => towTruck(t, go)); },
 });
 M.trip = mini({
-  id: 'trip', name: 'Road Trip South', time: 35, song: 'sd', col: '#2f8fc4', winText: 'Snacked up!', ...driving({ coast: 1, goal: 16 }),
+  id: 'trip', name: 'Road Trip South', time: 26, song: 'sd', col: '#2f8fc4', winText: 'Snacked up!', ...driving({ coast: 1, goal: 16 }),
   how: 'Swipe left or right to grab 16 snacks and songs. Watch out for cones and seagulls!',
   icon(t) { at(-56, -34, 1.1, 0, () => thing({ kind: 'taco' }, t)); at(56, -34, 1, 0, () => thing({ kind: 'gull', bad: 1 }, t)); },
   failText: 'The seagulls would like to thank Brice for the snacks.',
@@ -154,7 +154,7 @@ function office(col = '#ffd9a0') {
 const deskTop = (y, h = 400) => { box(-20, y, W + 40, h, 0, '#8a5236', 4); rect(-20, y + 4, W + 40, 8, '#b5764c'); };
 
 M.budget = mini({
-  id: 'budget', name: 'Budget Balance', time: 40, col: '#b567c9', winText: 'Balanced!',
+  id: 'budget', name: 'Budget Balance', time: 30, col: '#b567c9', winText: 'Balanced!',
   how: 'Tower leaning? Swipe the way it leans to push it back. Slow swipes nudge, fast flicks whip. Watch for surprise bills!',
   icon(t) { at(0, 0, 1, Math.sin(t * 3) * .12, () => { ['#ff8a3c', '#4aa3df', '#ffd23f'].forEach((k, i) => box(-34 + i * 4, -28 - i * 26, 68 - i * 8, 25, 5, k)); }); },
   start: ['New roof', 'Elevator fix', 'Paint job'],
@@ -169,10 +169,10 @@ M.budget = mini({
   init(s) { Object.assign(s, { a: .025, v: 0, x: 200, dash: 0, sp: 0, whoosh: 0, stack: [], next: 1, fly: null }); s.bag = mix(this.bills); s.last = null; this.start.forEach((n, i) => s.stack.push({ n, col: ['#ff8a3c', '#4aa3df', '#ffd23f', '#56bd6c'][i] })); },
   update(s, dt) {
     // The finger already moved the tower in push(). Here it only falls, gets hit by bills, and Brice shuffles back to the middle.
-    const k = lerp(1.6, 3.8, s.t / 40); s.v += (k * s.a - (s.x - 200) / 150 * 1.1 - s.v * 1.6) * dt; s.a += s.v * dt;
+    const k = lerp(1.6, 3.8, s.ramp); s.v += (k * s.a - (s.x - 200) / 150 * 1.1 - s.v * 1.6) * dt; s.a += s.v * dt;
     s.x = lerp(s.x, 200, 1 - Math.exp(-dt * 1.8)); s.dash = lerp(s.dash, 0, 1 - Math.exp(-dt * 9)); s.whoosh = Math.abs(s.whoosh) > dt ? s.whoosh - Math.sign(s.whoosh) * dt : 0;
     if (!s.fly && (s.next -= dt) <= 0) { const d = Math.random() < .5 ? -1 : 1; s.fly = { d, q: 0, ...this.deal(s), col: pick(['#ff8a3c', '#4aa3df', '#ffd23f', '#56bd6c', '#ff5a8a', '#b567c9']) }; tone(700, .1, 'sine', .08); }
-    if (s.fly && (s.fly.q += dt / 1.15) >= 1) { s.v += s.fly.d * -lerp(.45, .8, s.t / 40) * rnd(.8, 1.15); s.stack.push(s.fly); s.fly = null; s.next = lerp(2.4, 1.3, s.t / 40); SFX.chop(); G.shake = 5; }
+    if (s.fly && (s.fly.q += dt / 1.15) >= 1) { s.v += s.fly.d * -lerp(.45, .8, s.ramp) * rnd(.8, 1.15); s.stack.push(s.fly); s.fly = null; s.next = lerp(2.4, 1.3, s.ramp); SFX.chop(); G.shake = 5; }
     if (Math.abs(s.a) > .62) s.end(false);
   },
   timeUp: () => true,
@@ -292,7 +292,7 @@ const TENANTS = [
   { say: 'Final offer: a coupon.', o: { skin: '#a8734c', hair: '#3b2720', style: 'short', shirt: '#b567c9', pants: '#34406b', tie: '#ffd23f' } },
 ];
 M.rent = mini({
-  id: 'rent', name: 'Rent Negotiation', time: 40, col: '#4aa3df', winText: 'Signed!',
+  id: 'rent', name: 'Rent Negotiation', time: 30, col: '#4aa3df', winText: 'Signed!',
   how: 'The arrow has a mind of its own. Tap the moment it settles in the green! Win 3 out of 5.',
   icon(t) { box(-110, -48, 220, 32, 16, '#ff5a4e', 4); rect(-30, -46, 60, 28, '#56bd6c'); at(Math.sin(t * 2.6) * 92, -58, 1, 0, () => poly([[-13, -16], [13, -16], [0, 6]], '#ffd23f', 4)); },
   // The arrow hops from place to place and never keeps a rhythm. Each tenant argues in their own style, the last one uses them all.
@@ -381,7 +381,7 @@ const SITES = {
   }, spots: [[-64, -190, 'bm'], [0, -44, 'ca'], [0, -226, 'c'], [-96, -158, 'ma'], [96, -238, 'l'], [-112, -240, 'l'], [92, -172, 'ca'], [-46, -284, 'r'], [52, -272, 'cr'], [52, -180, 'ac'], [112, -62, 'm']] },
 };
 const FLAW = { c: 'crack', l: 'leak', a: 'ants', m: 'mouse', b: 'bat', r: 'racc' };
-const PER = [3, 3, 4, 4, 4]; // problems per building
+const PER = [2, 3, 3, 3, 3]; // problems per building
 function inspections() {
   return ['shed', ...mix(Object.keys(SITES).slice(1)).slice(0, PER.length - 1)].map((k, i) => {
     const seen = {}, spots = []; for (const [x, y, ks] of mix(SITES[k].spots)) { if (spots.length === PER[i]) break; const kind = pick([...ks]); if ((seen[kind] || 0) >= 2) continue; seen[kind] = (seen[kind] || 0) + 1; spots.push({ x: 200 + x, y, k: FLAW[kind], ph: rnd(0, 6), f: 0 }); }
@@ -397,7 +397,7 @@ function flaw(k, t, up = 1) {
   if (k === 'ants') for (let i = 0; i < 6; i++) { const q = -28 + (i * 11 + t * 9) % 60; dot(q, Math.sin(q * .3) * 5, 4, '#3b2720', 0, 3); dot(q + 5, Math.sin(q * .3) * 5, 2.6, '#3b2720', 0); }
 }
 M.inspect = mini({
-  id: 'inspect', name: 'Site Inspection', time: 46, col: '#3a9162', winText: 'All inspected!',
+  id: 'inspect', name: 'Site Inspection', time: 35, col: '#3a9162', winText: 'All inspected!',
   how: 'Tap every crack, leak and pest in all 5 buildings. A wrong tap costs 2 seconds.',
   icon(t) { at(-70, -40, 1.5, 0, () => flaw('crack', t)); at(0, -66, 1.4, 0, () => flaw('leak', t)); at(70, -36, 1.4, 0, () => flaw('racc', t)); },
   init(s) { this.now = s; Object.assign(s, { jobs: inspections(), i: 0, move: 0, done: 0, miss: [] }); },
@@ -452,12 +452,12 @@ function gunner(s, face) {
   box(302, H - 32, 90, 40, 5, '#a4693f', 4); line([[306, H - 14], [388, H - 14]], 2.5); // he ducks behind this
 }
 M.range = mini({
-  id: 'range', name: 'Basic Mayhem', time: 40, col: '#7d8a4e', winText: 'Hoo-ah!',
+  id: 'range', name: 'Basic Mayhem', time: 30, col: '#7d8a4e', winText: 'Hoo-ah!',
   how: 'Tap targets as they pop up. Hit 25! When the sergeant yells PIE, swipe to dodge.',
   icon(t) { at(-54, 6, 1.1, 0, () => target()); at(58, -34, 1, t * 2, () => pie()); },
   init(s) { Object.assign(s, { tg: [], next: .3, hit: 0, order: ORDERS[0], ot: 0, pie: null, pt: 7, splat: 0, booms: [], aim: -2.1, kick: 0, flash: 0, shot: null, mood: 0 }); },
   update(s, dt) {
-    const q = s.t / 40; if ((s.next -= dt) <= 0) { s.next = lerp(.95, .48, q); const row = Math.random() * 3 | 0, k = row === 2 && Math.random() < .5 ? 1 : 0; s.tg.push({ x: rnd(46, 354), y: k ? H * rnd(.3, .38) : H * [.52, .66, .4][row] + 6, k, t: 0, life: lerp(1.9, 1.25, q), v: Math.random() < .35 ? pick([-60, 60]) : 0 }); }
+    const q = s.ramp; if ((s.next -= dt) <= 0) { s.next = lerp(.95, .48, q); const row = Math.random() * 3 | 0, k = row === 2 && Math.random() < .5 ? 1 : 0; s.tg.push({ x: rnd(46, 354), y: k ? H * rnd(.3, .38) : H * [.52, .66, .4][row] + 6, k, t: 0, life: lerp(1.9, 1.25, q), v: Math.random() < .35 ? pick([-60, 60]) : 0 }); }
     for (const g of s.tg) { g.t += dt; g.x += g.v * dt; if (g.x < 36 || g.x > 364) g.v *= -1; } s.tg = s.tg.filter(g => g.t < g.life && !g.dead); for (const b of s.booms) b.t += dt; s.booms = s.booms.filter(b => b.t < .45);
     if ((s.ot += dt) > 3.4) { s.ot = 0; s.order = pick(ORDERS.filter(o => o !== s.order)); } s.splat = Math.max(0, s.splat - dt);
     s.kick = Math.max(0, s.kick - dt * 5.5); s.flash -= dt; s.mood -= dt; if (s.shot && (s.shot.t += dt) > .4) s.shot = null;
@@ -494,7 +494,7 @@ const STEPS = [
 ];
 function kitchen() { rect(-20, -20, W + 40, H + 40, '#bfe8d8'); for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if ((x + y) % 2) rect(x * 62 - 20, 50 + y * 44, 62, 44, '#aeddca'); box(232, 70, 150, 116, 6, '#8fd8ff', 4); rect(234, 146, 146, 38, '#ffe9b8'); sun(340, 104, 15); at(268, 184, .6, 0, () => palm(0, 0, 1)); line([[307, 70], [307, 186]], 4); }
 M.cook = mini({
-  id: 'cook', name: 'Family Feast', time: 45, col: '#ff5a8a', winText: 'Magnifique!',
+  id: 'cook', name: 'Family Feast', time: 34, col: '#ff5a8a', winText: 'Magnifique!',
   how: 'Make Thrice-Folded Cheddar Velouté over Hand-Rolled Elbow Pasta. Follow each step. Ignore the box.',
   icon(t) { dish(-20, -16, 1, t); macBox(96, 4, .85, .06); },
   init(s) { Object.assign(s, { k: 0, n: 0, ang: null, turn: 0, dir: 0, dx: 0, flash: 0, box: 0, px: 200, py: 0, fold: 0 }); },

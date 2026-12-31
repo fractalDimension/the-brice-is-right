@@ -110,10 +110,10 @@ function mini(g) {
   const end = w => { if (ph !== 'play') return; won = w; ph = 'end'; t = 0; s.over = w ? 'won' : 'lost'; G.results[g.id] = w; w ? SFX.win() : SFX.lose(); if (w) spray(200, H * .42, 40, ['#ff5a8a', '#ffd23f', '#4aa3df', '#56bd6c'], 420); };
   return {
     id: g.id, g, get s() { return s; }, get phase() { return ph; }, end,
-    enter() { s = { t: 0, left: g.time, end }; ph = 'intro'; t = 0; g.init(s); radio(g.song || null); },
+    enter() { s = { t: 0, ramp: 0, left: g.time, end }; ph = 'intro'; t = 0; g.init(s); radio(g.song || null); },
     update(dt) {
       t += dt;
-      if (ph === 'play') { s.t += dt; s.left -= dt; g.update(s, dt); if (s.left <= 0 && ph === 'play') end(g.timeUp ? g.timeUp(s) : false); }
+      if (ph === 'play') { s.t += dt; s.ramp = Math.min(1, s.t / g.time); s.left -= dt; g.update(s, dt); if (s.left <= 0 && ph === 'play') end(g.timeUp ? g.timeUp(s) : false); }
       if (ph === 'end') s.et = t;
       if (ph === 'end' && t > 1.7) { if (won || (g.lateFail && !G.solo)) next(); else { ph = 'fail'; t = 0; if (!g.song) radio(null); } }
       if (ph === 'fail' && t > 6.5) next();
