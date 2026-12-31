@@ -3,6 +3,7 @@ const CONFIG = {
   company: 'Definitely Level Properties Inc.',
   message: "Hey, proud of you, dude. Looks like you didn't waste all that time after all getting a degree.",
   from: 'Michael',
+  dev: true, // the Dev switch on the home screen. Set to false for Brice's version; Level Select stays
   // Crumbling Castle, unaltered. Each drive starts at a different point (seconds).
   // Streamed from the Internet Archive; the second entry is a copy beside the game, tried only if the first fails.
   song: {

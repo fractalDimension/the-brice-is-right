@@ -42,6 +42,9 @@ function trip(id, from, to, view, say, show = [from, to], o = {}) {
 function officeOutside(t = 0) { sky('#6fc9ee', '#e2f6ff', H * .8); cloud(70 + t * 3, 150, 1); cloud(320 - t * 2, 90, .8); for (const [x, w, h, k] of [[30, 60, 180, '#b9d8ea'], [90, 50, 240, '#a9cde2'], [330, 60, 220, '#b9d8ea'], [380, 60, 160, '#a9cde2']]) rect(x - w / 2, H * .7 - h, w, h, k); rect(-20, H * .7, W + 40, H, '#8fd38a'); tower(215, H * .7 + 10, 150, H * .42, '#ffb3a0', .07, 4, 7, 'DEFINITELY LEVEL INC.'); palm(66, H * .72, 1.3, t); palm(366, H * .71, 1.05, t + 2); rect(-20, H - 170, W + 40, 200, '#5d5470'); line([[-20, H - 170], [W + 20, H - 170]], 4); rect(-20, H - 180, W + 40, 10, '#d9d3dd'); }
 const BOSS = { skin: '#b97f56', hair: '#2f2447', style: 'bun', shirt: '#5b3f77', pants: '#34406b', glasses: 1 };
 
+// Remembered on the phone, so Level Select is still there next time.
+const beaten = () => { if (G.beat === undefined) try { G.beat = localStorage.getItem('brice-finished') === '1'; } catch (e) { G.beat = false; } return G.beat; };
+function finish() { if (!beaten()) G.fresh = true; G.beat = true; try { localStorage.setItem('brice-finished', '1'); } catch (e) {} }
 const title = {
   id: 'title', sound: 1, enter() { this.t = 0; radio(null); }, update(dt) { this.t += dt; }, down() {},
   draw() {
@@ -50,9 +53,15 @@ const title = {
     poly([[-20, H * .73], [W + 20, H * .73], [W + 20, H + 20], [-20, H + 20]], '#56bd6c', 4); poly([[150, H * .73], [250, H * .73], [430, H + 20], [-30, H + 20]], '#5d5470', 4); for (let i = 0; i < 4; i++) { const q = i / 4, y = lerp(H * .75, H, q); rect(200 - 2 - q * 5, y, 4 + q * 10, 14 + q * 18, '#fff6df'); }
     person(172, H * .86, 1.75, BRICE, 'happy', 'cheer', t); at(262, H * .86 - 22, 1.2, 0, () => { dot(0, 21, 32, 'rgba(42,26,58,.22)', 0, 6); box(-26, -18, 52, 38, 6, '#a4693f', 4); box(-10, -26, 20, 10, 4, null, 4); box(-6, -4, 12, 10, 2, '#ffd23f', 3); });
     const k = pop(t * 1.6); at(200, H * .155, k, -.045, () => { txt('THE BRICE', 0, -44, 62, { col: '#fff', edge: INK, edgeW: 16, max: 350 }); txt('IS RIGHT', 0, 22, 74, { col: '#ffd23f', edge: INK, edgeW: 18, max: 356 }); });
-    const ty = H * .155 + 66; box(143, ty, 114, 34, 17, '#fff6df', 3.5); txt('Dev', 176, ty + 18, 17); box(202, ty + 7, 44, 20, 10, G.dev ? '#56bd6c' : '#c9bfd6', 3); dot(G.dev ? 236 : 212, ty + 17, 8, '#fff', 3);
-    G.buttons.push({ x: 133, y: ty - 6, w: 134, h: 46, cb: () => { G.dev = !G.dev; } });
-    if (G.dev) {
+    // Level Select appears once the game has been finished. Dev is for testing: CONFIG.dev hides it. Both open the same list, one at a time.
+    const ty = H * .155 + 66, tg = []; if (CONFIG.dev) tg.push(['dev', 'Dev', 114]); if (beaten()) tg.push(['levels', 'Level Select', 184]);
+    let tx = 200 - (tg.reduce((n, q) => n + q[2], 0) + (tg.length - 1) * 12) / 2;
+    for (const [key, name, w] of tg) {
+      const x = tx, on = G[key]; tx += w + 12; box(x, ty, w, 34, 17, '#fff6df', 3.5); txt(name, x + (w - 48) / 2, ty + 18, 17); box(x + w - 55, ty + 7, 44, 20, 10, on ? '#56bd6c' : '#c9bfd6', 3); dot(x + w - (on ? 21 : 45), ty + 17, 8, '#fff', 3);
+      if (key === 'levels' && G.fresh) at(x + w - 6, ty - 2, 1 + Math.sin(t * 6) * .06, .12, () => { box(-25, -12, 50, 24, 12, '#ff5a8a', 3); txt('NEW!', 0, 1, 15, { col: '#fff' }); });
+      G.buttons.push({ x: x - 5, y: ty - 6, w: w + 10, h: 46, cb: () => { const v = !G[key]; G.dev = G.levels = false; G[key] = v; if (key === 'levels') G.fresh = false; } });
+    }
+    if (G.dev || G.levels) {
       const y0 = ty + 46, gap = Math.min(66, (H - 104 - y0) / 5); box(12, y0 - 2, 376, gap * 5 + 14, 20, 'rgba(255,246,223,.94)', 4);
       ORDER.forEach((k, i) => button(M[k].g.name, 22 + (i % 2) * 181, y0 + 7 + (i >> 1) * gap, 175, gap - 13, () => { G.solo = true; jump(SCENES.indexOf(M[k])); }, M[k].g.col));
       button('Final cutscene', 22, y0 + 7 + 4 * gap, 356, gap - 13, () => { G.solo = false; jump(SCENES.indexOf(party)); }, '#ff5a8a'); // plays on through the message and scoreboard, then the menu
@@ -85,7 +94,7 @@ const party = story('party', [
 
 const ORDER = ['rush', 'budget', 'deal', 'rent', 'inspect', 'range', 'trip', 'cook'];
 const scoreboard = {
-  id: 'score', enter() { this.t = 0; radio(null); }, update(dt) { this.t += dt; }, down() {},
+  id: 'score', enter() { this.t = 0; radio(null); finish(); }, update(dt) { this.t += dt; }, down() {},
   draw() {
     const t = this.t, won = ORDER.filter(k => G.results[k]).length; sky('#5b3f77', '#b567c9'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * .06; poly([[200, 150], [200 + Math.cos(a) * 900, 150 + Math.sin(a) * 900], [200 + Math.cos(a + .26) * 900, 150 + Math.sin(a + .26) * 900]], 'rgba(255,255,255,.07)', 0); }
     person(200, 196, 1.02, { ...BRICE, hat: 'party', hatCol: '#ffd23f' }, 'happy', 'cheer', t); const rank = won === 8 ? 'Asset Legend' : won >= 6 ? 'Senior Asset Wizard' : won >= 3 ? 'Certified Asset Manager' : 'Employee of the Day Anyway';
