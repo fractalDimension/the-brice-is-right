@@ -434,32 +434,54 @@ const ORDERS = ['SALUTE THAT SQUIRREL!', 'BLINK LOUDER!', 'DO A PUSH-UP WITH YOU
 const SARGE = { skin: '#d99a72', hair: '#5b3f2c', style: 'bald', shirt: '#7d8a4e', pants: '#5f6b3a', camo: 1, hat: 'drill' };
 function range() { sky('#ff9f6b', '#ffe3a3', H * .5); sun(310, 130, 34); poly([[-20, H * .42], [60, H * .3], [120, H * .38], [200, H * .26], [290, H * .37], [350, H * .31], [430, H * .42]], '#c96f5a', 4); rect(-20, H * .41, W + 40, H, '#edc27c'); line([[-20, H * .41], [W + 20, H * .41]], 4); for (const y of [.52, .66]) { rect(-20, H * y, W + 40, 18, '#d9a45c'); line([[-20, H * y], [W + 20, H * y]], 3.5); } for (const [x, y, s] of [[34, .48, .8], [372, .47, 1]]) at(x, H * y, s, 0, () => { limb(0, 0, 0, -52, 15, '#56a05c'); limb(0, -22, 20, -36, 9, '#56a05c', .4); limb(0, -30, -18, -46, 9, '#56a05c', -.4); }); }
 function target(k = 0) { limb(0, 4, 0, -14, 6, '#a4693f'); dot(0, -40, 29, '#fff', 4); dot(0, -40, 20, '#ff5a4e', 3); dot(0, -40, 10, '#fff', 3); dot(0, -40, 4, '#ff5a4e', 0); if (k) { dot(0, -98, 24, '#ffd23f', 4, 28); line([[-12, -76], [-10, -66]], 3); line([[12, -76], [10, -66]], 3); } }
+// A chunky toy-box rifle. It points along +x, with the trigger hand at 0, 0 and the muzzle at 82.
+function rifle() {
+  poly([[-12, -8], [-44, -3], [-47, 17], [-32, 17], [-6, 6]], '#b8743f', 3.5); limb(-1, 5, -6, 17, 8, '#b8743f'); poly([[14, 6], [28, 6], [34, 25], [20, 27]], '#4b4460', 3.5);
+  box(48, -8, 30, 9, 3, '#6b6484', 3.5); box(-14, -11, 42, 18, 5, '#6b6484', 3.5); box(26, -11, 32, 16, 6, '#b8743f', 3.5); for (const x of [35, 42, 49]) line([[x, -7], [x, 1]], 2); box(74, -11, 10, 15, 3, '#ff8a3c', 3.5); box(0, -18, 20, 8, 3, '#4b4460', 3);
+}
+const POST = { x: 344, y: -31, s: 1.05 }, GRIP = [-35, -68]; // where Brice stands, and the rifle's grip on him
+const gripAt = () => [POST.x + GRIP[0] * POST.s, H + POST.y + GRIP[1] * POST.s];
+const aimAt = (x, y) => { const [gx, gy] = gripAt(); return clamp(Math.atan2(y - gy, x - gx), -2.62, -1.62); };
+function gunner(s, face) {
+  const kick = s.kick || 0, a = s.aim + kick * .12, back = kick * 11, dodge = s.pie && s.pie.ok ? Math.sin(clamp((s.pie.t - s.pie.at) * 3.4, 0, Math.PI)) : 0;
+  at(POST.x, H + POST.y + dodge * 48, POST.s, kick * .07, () => {
+    person(0, 0, 1, { ...BRICE, shirt: '#7d8a4e', tie: 0, camo: 1, hat: 'helmet' }, face, 'aim', s.t);
+    const X = d => GRIP[0] + Math.cos(a) * (d - back), Y = d => GRIP[1] + Math.sin(a) * (d - back), hand = (x0, d) => { limb(x0, -74, X(d), Y(d), 10, '#7d8a4e', x0 < 0 ? .12 : -.12); };
+    hand(20, 0); at(X(0), Y(0), 1, a, () => { c.scale(1, -1); rifle(); if (s.flash > 0) burst(98, -4, 22, '#ffd23f', 8, s.t * 9); }); hand(-20, 40); dot(X(0), Y(0), 7, BRICE.skin); dot(X(40), Y(40), 7, BRICE.skin);
+  });
+  box(302, H - 32, 90, 40, 5, '#a4693f', 4); line([[306, H - 14], [388, H - 14]], 2.5); // he ducks behind this
+}
 M.range = mini({
   id: 'range', name: 'Basic Mayhem', time: 40, col: '#7d8a4e', winText: 'Hoo-ah!',
   how: 'Tap targets as they pop up. Hit 25! When the sergeant yells PIE, swipe to dodge.',
   icon(t) { at(-54, 6, 1.1, 0, () => target()); at(58, -34, 1, t * 2, () => pie()); },
-  init(s) { Object.assign(s, { tg: [], next: .3, hit: 0, order: ORDERS[0], ot: 0, pie: null, pt: 7, splat: 0, booms: [] }); },
+  init(s) { Object.assign(s, { tg: [], next: .3, hit: 0, order: ORDERS[0], ot: 0, pie: null, pt: 7, splat: 0, booms: [], aim: -2.1, kick: 0, flash: 0, shot: null, mood: 0 }); },
   update(s, dt) {
     const q = s.t / 40; if ((s.next -= dt) <= 0) { s.next = lerp(.95, .48, q); const row = Math.random() * 3 | 0, k = row === 2 && Math.random() < .5 ? 1 : 0; s.tg.push({ x: rnd(46, 354), y: k ? H * rnd(.3, .38) : H * [.52, .66, .4][row] + 6, k, t: 0, life: lerp(1.9, 1.25, q), v: Math.random() < .35 ? pick([-60, 60]) : 0 }); }
     for (const g of s.tg) { g.t += dt; g.x += g.v * dt; if (g.x < 36 || g.x > 364) g.v *= -1; } s.tg = s.tg.filter(g => g.t < g.life && !g.dead); for (const b of s.booms) b.t += dt; s.booms = s.booms.filter(b => b.t < .45);
     if ((s.ot += dt) > 3.4) { s.ot = 0; s.order = pick(ORDERS.filter(o => o !== s.order)); } s.splat = Math.max(0, s.splat - dt);
+    s.kick = Math.max(0, s.kick - dt * 5.5); s.flash -= dt; s.mood -= dt; if (s.shot && (s.shot.t += dt) > .4) s.shot = null;
+    if (!s.shot && s.tg.length) s.aim = lerp(s.aim, aimAt(s.tg[0].x, s.tg[0].y - 40), 1 - Math.exp(-dt * 9)); // between shots he tracks the oldest target
     if (!s.pie && (s.pt -= dt) <= 0) { s.pie = { t: 0 }; tone(880, .3, 'sine', .1, 440); } if (s.pie && !s.pie.ok && (s.pie.t += dt) > 1.5) { s.pie = null; s.pt = 8; s.splat = 2; SFX.bad(); G.shake = 10; } if (s.pie && s.pie.ok && (s.pie.t += dt) > 2.1) { s.pie = null; s.pt = 7.5; }
   },
   timeUp: s => s.hit >= 25,
   draw(s) {
     range(); const big = s.hit; if (big > 8) at(80, H * .41, .55, 0, () => tank(s.t)); if (big > 16) at(300 - (s.t * 40 % 500) + 100, 90, 1, 0, () => eagle(s.t));
     for (const g of [...s.tg].sort((a, b) => a.y - b.y)) { const k = Math.min(1, g.t * 7, (g.life - g.t) * 7); at(g.x, g.y, 1, 0, () => { c.scale(1, Math.max(k, .02)); target(g.k); }); }
+    if (s.shot && s.shot.t < .09) { const [gx, gy] = gripAt(), m = 90 * POST.s; line([[gx + Math.cos(s.aim) * m, gy + Math.sin(s.aim) * m], [s.shot.x, s.shot.y]], 5, '#fff6b0'); }
+    if (s.shot && !s.shot.hit) for (let i = 0; i < 3; i++) dot(s.shot.x + (i - 1) * 13, s.shot.y - s.shot.t * 40 - (i % 2) * 8, 10 - s.shot.t * 20, 'rgba(255,246,223,.85)', 0);
     for (const b of s.booms) { burst(b.x, b.y, 26 + b.t * 90, b.t < .2 ? '#ffd23f' : '#ff8a3c', 11, b.t * 3); }
     rect(-20, H * .8, W + 40, H, '#b98a4a'); line([[-20, H * .8], [W + 20, H * .8]], 4); for (let i = 0; i < 6; i++) box(-14 + i * 74, H * .8 - 14 - (i % 2) * 5, 72, 32, 14, '#d9b981', 4);
-    person(52, H - 6, 1.05, SARGE, 'angry', 'point', s.t); person(330, H - 4, 1.05, { ...BRICE, shirt: '#7d8a4e', tie: 0, camo: 1, hat: 'helmet' }, s.pie ? 'shock' : 'smug', s.pie && s.pie.ok ? 'shrug' : 'hold', s.t);
-    bubble(s.pie ? (s.pie.ok ? 'NICE DODGE!' : 'PIE! SWIPE! SWIPE!') : s.order, 205, H * .8 + 2, 190, 92, H - 112, { size: 16 }); box(136, H - 54, 130, 44, 14, '#fff6df', 4); txt(`${s.hit} / 25`, 201, H - 31, 25);
+    person(52, H - 6, 1.05, SARGE, 'angry', 'point', s.t); gunner(s, s.pie ? (s.pie.ok ? 'happy' : 'shock') : s.mood > 0 ? (s.shot && !s.shot.hit ? 'worried' : 'happy') : 'smug');
+    bubble(s.pie ? (s.pie.ok ? 'NICE DODGE!' : 'PIE! SWIPE! SWIPE!') : s.order, 194, H * .8 + 7, 172, 92, H - 112, { size: 15 }); box(136, H - 54, 130, 44, 14, '#fff6df', 4); txt(`${s.hit} / 25`, 201, H - 31, 25);
     if (s.pie) { const q = s.pie.t / 1.5, k = .3 + q * q * 2.6; at(s.pie.ok ? 200 + (s.pie.t - s.pie.at) * 500 : 200, lerp(H * .3, H * .45, q), k, s.pie.t * 5, pie); }
     if (s.splat) for (const [x, y, r] of [[120, .3, 80], [250, .42, 95], [170, .58, 74], [320, .24, 50], [60, .5, 44]]) { c.globalAlpha = Math.min(1, s.splat); dot(x, H * y + (2 - s.splat) * 30, r, '#fff6df', 4); c.globalAlpha = 1; }
   },
-  down(s, x, y) { let b = null, bd = 48; for (const g of s.tg) { const d = Math.hypot(g.x - x, g.y - 40 - y); if (d < bd) { bd = d; b = g; } } if (b && !b.dead) { b.dead = 1; s.hit++; s.booms.push({ x: b.x, y: b.y - 40, t: 0 }); spray(b.x, b.y - 40, 7, ['#ff5a4e', '#fff', '#ffd23f'], 260); SFX.boom(); G.shake = 4; } },
+  down(s, x, y) { let b = null, bd = 48; for (const g of s.tg) { const d = Math.hypot(g.x - x, g.y - 40 - y); if (d < bd) { bd = d; b = g; } } if (b && !b.dead) { b.dead = 1; s.hit++; s.booms.push({ x: b.x, y: b.y - 40, t: 0 }); spray(b.x, b.y - 40, 7, ['#ff5a4e', '#fff', '#ffd23f'], 260); SFX.boom(); G.shake = 4; this.fire(s, b.x, b.y - 40, 1); } else if (!s.pie && y > 50 && y < H * .76) { SFX.chop(); this.fire(s, x, y, 0); } },
+  fire(s, x, y, hit) { s.aim = aimAt(x, y); s.kick = 1; s.flash = .1; s.mood = .45; s.shot = { x, y, hit, t: 0 }; const [gx, gy] = gripAt(); G.parts.push({ x: gx, y: gy - 10, vx: rnd(60, 110), vy: -rnd(170, 230), l: .7, r: 4, a: 0, col: '#ffd23f', g: 700 }); }, // recoil, flash and one brass casing. A miss only kicks up dust
   swipe(s) { if (s.pie && !s.pie.ok) { s.pie.ok = 1; s.pie.at = s.pie.t; SFX.good(); } },
   failText: 'Every target survived. The sergeant\'s hat did not.',
-  fail(t) { range(); for (const [x, y] of [[70, .53], [160, .53], [250, .53], [340, .53]]) at(x, H * y + 6, 1.1, 0, () => target()); person(130, H * .84, 1.5, { ...SARGE, hole: 1 }, 'angry', 'hips', t); person(290, H * .84, 1.35, { ...BRICE, shirt: '#7d8a4e', tie: 0, camo: 1, hat: 'helmet' }, 'worried', 'shrug', t); for (let i = 0; i < 3; i++) dot(140 + i * 6, H * .84 - 246 - ((t * 24 + i * 13) % 40), 5 + i, 'rgba(255,255,255,.8)', 0); },
+  fail(t) { range(); for (const [x, y] of [[70, .53], [160, .53], [250, .53], [340, .53]]) at(x, H * y + 6, 1.1, 0, () => target()); person(130, H * .84, 1.5, { ...SARGE, hole: 1 }, 'angry', 'hips', t); at(276, H * .84 - 92, 1.35, -2.2, () => { c.scale(1, -1); rifle(); }); person(290, H * .84, 1.35, { ...BRICE, shirt: '#7d8a4e', tie: 0, camo: 1, hat: 'helmet' }, 'worried', 'shrug', t); for (let i = 0; i < 3; i++) dot(140 + i * 6, H * .84 - 246 - ((t * 24 + i * 13) % 40), 5 + i, 'rgba(255,255,255,.8)', 0); },
 });
 function pie() { dot(0, 6, 34, '#d9a45c', 4, 14); dot(0, 0, 32, '#fff6df', 4, 15); for (const q of [-16, 0, 16]) dot(q, -8, 11, '#fff', 3); dot(0, -20, 6, '#ff5a4e', 3); }
 function tank(t) { box(-60, -30, 120, 28, 14, '#5f6b3a', 4); for (let i = 0; i < 4; i++) dot(-40 + i * 27, -14, 9, '#8b8590', 3); box(-34, -56, 68, 28, 10, '#7d8a4e', 4); limb(30, -46, 86, -54, 8, '#7d8a4e'); }

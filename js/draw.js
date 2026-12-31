@@ -59,11 +59,11 @@ function person(x, y, s, o, face = 'happy', pose = 'stand', t = 0) {
     dot(0, 1, 34, 'rgba(42,26,58,.22)', 0, 7);
     if (!o.noLegs) { limb(-10, -40, -12, -7, 13, o.pants); limb(10, -40, 12, -7, 13, o.pants); dot(-16, -4, 11, '#3b2720', 3, 6); dot(16, -4, 11, '#3b2720', 3, 6); }
     c.translate(0, bob);
-    const arm = { stand: [-31, -48, 31, -48], cheer: [-40, -118, 40, -118], wave: [-31, -48, 42, -116], hold: [-20, -62, 20, -62], shrug: [-44, -74, 44, -74], salute: [-31, -48, 24, -116], hips: [-22, -52, 22, -52], point: [-31, -48, 50, -84] }[pose];
+    const arm = { stand: [-31, -48, 31, -48], cheer: [-40, -118, 40, -118], wave: [-31, -48, 42, -116], hold: [-20, -62, 20, -62], shrug: [-44, -74, 44, -74], salute: [-31, -48, 24, -116], hips: [-22, -52, 22, -52], point: [-31, -48, 50, -84] }[pose] || [];
     if (pose === 'cheer') { arm[1] += Math.sin(t * 12) * 6; arm[3] -= Math.sin(t * 12) * 6; }
     if (pose === 'wave') arm[2] += Math.sin(t * 9) * 8;
     const arms = () => { const b = pose === 'hips' ? -.55 : .12; limb(-20, -76, arm[0], arm[1], 10, sh, b); limb(20, -76, arm[2], arm[3], 10, sh, -b); dot(arm[0], arm[1], 7, sk); dot(arm[2], arm[3], 7, sk); };
-    if (pose !== 'hold' && pose !== 'salute') arms();
+    if (pose !== 'hold' && pose !== 'salute' && pose !== 'aim') arms(); // 'aim' leaves the arms to whoever draws the rifle
     c.beginPath(); c.moveTo(-21, -80); c.quadraticCurveTo(0, -90, 21, -80); c.lineTo(23, -38); c.quadraticCurveTo(0, -31, -23, -38); c.closePath(); paint(sh, 3.5);
     if (o.tie) { poly([[-9, -84], [0, -77], [9, -84]], '#fff', 2); poly([[-4, -79], [4, -79], [6, -52], [0, -45], [-6, -52]], o.tie, 2.5); }
     if (o.camo) for (const [a, b] of [[-11, -68], [9, -60], [-6, -48], [13, -76]]) dot(a, b, 6, '#55663a', 0, 4);
